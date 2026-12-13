@@ -1,0 +1,23 @@
+:host { display: block; position: relative; min-width: 0; }
+.code-scroll { height: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #344463 transparent; }
+.code { margin: 0; padding: 25px 26px; min-width: max-content; color: #e0e7f7; font: 400 13px/1.95 var(--font-mono); tab-size: 4; }
+.code-line { display: flex; min-height: 25px; }
+.line-number { display: inline-block; width: 32px; padding-right: 17px; flex: 0 0 auto; color: #687896; text-align: right; user-select: none; }
+.line-content { padding-left: 20px; white-space: pre; }
+.tok-keyword { color: #c5aaff; }
+.tok-type { color: #83ecfa; }
+.tok-string { color: #a5edcc; }
+.tok-number { color: #f6c79e; }
+.tok-comment { color: #7585a3; }
+.tok-fn { color: #9cbcff; }
+.tok-enum { color: #e3b4ff; }
+.copy-code { position: absolute; z-index: 2; top: 12px; right: 14px; display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line-bright); border-radius: 5px; background: rgba(14,20,36,.94); color: #a8b6cf; font: 9px var(--font-mono); cursor: pointer; opacity: 0; transition: opacity .2s,color .2s,border-color .2s; }
+:host:hover .copy-code,.copy-code:focus-visible { opacity: 1; }
+.copy-code:hover { color: var(--cyan); border-color: var(--cyan); }
+.copy-code svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (max-width: 600px) {
+  .code { padding: 20px 15px; font-size: 11px; }
+  .line-number { width: 23px; padding-right: 10px; }
+  .line-content { padding-left: 12px; }
+  .copy-code { opacity: 1; }
+}

@@ -1,0 +1,13 @@
+@if (example(); as current) {
+  <div class="example-detail-page section-pad">
+    <div class="example-breadcrumb"><a routerLink="/examples">示例库</a><span>/</span><span>{{ categoryOf(current) }}</span><span>/</span><strong>{{ current.label }}</strong></div>
+    <header class="example-detail-header"><div><div class="example-detail-meta"><span>{{ categoryOf(current) }}</span><i>{{ levelOf(current) }}</i><small>{{ current.file }}</small></div><h1>{{ current.label }}</h1><p>{{ current.description }}</p></div><div class="example-detail-actions"><a class="lab-entry" [routerLink]="['/lab']" [queryParams]="{example: current.id}">在实验室打开 <span>↗</span></a></div></header>
+    <div class="example-detail-layout">
+      <section class="example-source"><div class="source-top"><span>SOURCE / {{ current.file }}</span><i>VYLANG</i></div><app-code-block [code]="current.code" [filename]="current.file" /></section>
+      <aside class="example-run"><div class="run-heading"><span>RUN &amp; OUTPUT</span><i>●</i></div><div class="run-command"><span>❯</span><code>vyc run {{ current.file }}</code></div><div class="run-output"><span>输出预览</span><pre>{{ current.output }}</pre></div><div class="run-exit"><i></i> PROGRAM FINISHED <span>EXIT CODE 0</span></div><div class="run-notes"><h2>运行方式</h2><ol><li>将源码保存为 <code>{{ current.file }}</code></li><li>确认 <code>vyc</code> 已构建并可用</li><li>在文件所在目录执行运行命令</li></ol><p>输出为示例预览，浏览器不会执行本机编译器。</p></div></aside>
+    </div>
+    <nav class="example-pagination" aria-label="示例导航">@if (previous(); as item) {<a [routerLink]="['/examples', item.id]"><span>← 上一个</span><strong>{{ item.label }}</strong></a>} @else {<span></span>}@if (next(); as item) {<a [routerLink]="['/examples', item.id]" class="next"><span>下一个 →</span><strong>{{ item.label }}</strong></a>}</nav>
+  </div>
+} @else {
+  <div class="example-not-found section-pad"><p class="eyebrow">404 / EXAMPLE NOT FOUND</p><h1>没有找到这个示例</h1><p>它可能已被移动或删除。</p><a routerLink="/examples">返回示例库 <span>↗</span></a></div>
+}

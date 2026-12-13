@@ -1,0 +1,55 @@
+<div class="donation-page">
+  <section class="donation-hero" aria-labelledby="donation-title">
+    <div class="donation-grid" aria-hidden="true"></div><div class="donation-glow" aria-hidden="true"></div>
+    <div class="donation-hero-inner section-pad">
+      <div class="donation-copy">
+        <p class="eyebrow">SUPPORT THE INDEPENDENT FUTURE</p>
+        <h1 id="donation-title">让独立语言，<br /><span>走得更远。</span></h1>
+        <p class="donation-lead">一门语言的自由，来自长期而独立的演进。每一份支持，都将转化为编译器、文档、工具链与开发者生态中真实可见的进步。</p>
+        <div class="donation-actions"><button class="button button-primary" type="button" (click)="scrollTo('supporter-rankings')">查看支持者名录 <span>↗</span></button><button class="button button-ghost" type="button" (click)="scrollTo('donation-impact')">了解支持方向</button></div>
+        <div class="donation-values"><span>独立演进</span><span>公开致谢</span><span>长期共建</span></div>
+      </div>
+      <div class="patron-visual" aria-hidden="true">
+        <div class="patron-orbit orbit-one"><i></i><i></i></div><div class="patron-orbit orbit-two"><i></i></div><div class="patron-orbit orbit-three"></div>
+        <div class="patron-core"><img src="/vylang-logo.png" alt="" /><span>BUILD<br />BEYOND</span></div>
+        <span class="patron-label label-language">LANGUAGE</span><span class="patron-label label-community">COMMUNITY</span><span class="patron-label label-future">FUTURE</span>
+      </div>
+    </div>
+    <div class="donation-stats section-pad"><div><span>累计支持</span><strong>{{ formatAmount(totalAmount()) }}</strong></div><div><span>{{ currentYear }} 年度支持</span><strong>{{ formatAmount(annualAmount()) }}</strong></div><div><span>开源共建者</span><strong>{{ supporterCount() }}<small>位</small></strong></div></div>
+  </section>
+
+  <section class="donation-impact section-pad" id="donation-impact" aria-labelledby="impact-title">
+    <div class="donation-section-heading"><div><p class="eyebrow">WHERE YOUR SUPPORT GOES</p><h2 id="impact-title">每一份支持，<br /><span>都落到真实工程。</span></h2></div><p>不做空泛承诺。支持将优先投入那些决定语言长期价值、却很难被短期回报覆盖的基础工作。</p></div>
+    <div class="impact-grid">
+      <article><span>01 / CORE</span><div class="impact-icon">ƛ</div><h3>语言与编译器</h3><p>推进类型系统、内存安全、原生代码生成与自举管线，让核心能力持续向前。</p><small>LANGUAGE · COMPILER · RUNTIME</small></article>
+      <article><span>02 / EXPERIENCE</span><div class="impact-icon">⌘</div><h3>工具与开发体验</h3><p>完善构建工具、诊断信息、文档与示例，让从第一行代码到完整工程的路径更清晰。</p><small>TOOLING · DOCS · EXAMPLES</small></article>
+      <article><span>03 / LONGEVITY</span><div class="impact-icon">∞</div><h3>维护与长期演进</h3><p>支持回归验证、性能基准、安全审计与社区维护，为项目赢得独立思考的时间。</p><small>TESTING · SECURITY · MAINTENANCE</small></article>
+    </div>
+  </section>
+
+  <section class="supporter-section" id="supporter-rankings" aria-labelledby="supporter-title">
+    <div class="section-pad">
+      <div class="supporter-heading"><div><p class="eyebrow">HALL OF BUILDERS</p><h2 id="supporter-title">支持者名录</h2><p>以真实记录，向每一位同行者致谢。</p></div><div class="ranking-tabs" role="tablist" aria-label="捐赠排名周期"><button type="button" role="tab" [attr.aria-selected]="period() === 'total'" [class.active]="period() === 'total'" (click)="setPeriod('total')">累计总额榜</button><button type="button" role="tab" [attr.aria-selected]="period() === 'annual'" [class.active]="period() === 'annual'" (click)="setPeriod('annual')">{{ currentYear }} 年度榜</button></div></div>
+
+      @if (loading()) {
+        <div class="donor-loading"><span></span><p>正在读取支持者名录…</p></div>
+      } @else if (failed()) {
+        <div class="donor-empty"><span class="empty-index">VY / SUPPORT</span><h3>名录暂时未能载入</h3><p>请检查捐赠记录文件后重试。</p><button type="button" (click)="retry()">重新读取</button></div>
+      } @else if (ranking().length) {
+        <div class="donor-podium">
+          @for (donor of podium(); track donor.donorId) {
+            <article class="podium-card rank-{{ donor.rank }}"><span class="podium-rank">0{{ donor.rank }}</span><div class="donor-avatar">{{ initial(donor.name) }}</div><h3>{{ donor.name }}</h3><p>{{ donor.message || '开源共建支持者' }}</p><strong>{{ formatAmount(donor.amount) }}</strong><small>{{ period() === 'total' ? '累计支持' : currentYear + ' 年度支持' }}</small></article>
+          }
+        </div>
+        @if (remaining().length) {
+          <div class="donor-table"><div class="donor-table-head"><span>排名 / 支持者</span><span>致谢</span><span>{{ period() === 'total' ? '累计金额' : '年度金额' }}</span></div>@for (donor of remaining(); track donor.donorId) {<div class="donor-row"><span><i>{{ donor.rank }}</i><b class="donor-avatar">{{ initial(donor.name) }}</b><strong>{{ donor.name }}</strong></span><p>{{ donor.message || '感谢与 vylang 同行。' }}</p><strong>{{ formatAmount(donor.amount) }}</strong></div>}</div>
+        }
+      } @else {
+        <div class="donor-empty empty-awaiting"><span class="empty-index">THE FIRST CHAPTER AWAITS</span><div class="empty-monogram">V</div><h3>榜首，静候同行者。</h3><p>{{ period() === 'total' ? '累计总额榜' : currentYear + ' 年度榜' }}尚未有公开记录。首位支持者，将在这里留下名字。</p></div>
+      }
+      <div class="ranking-note"><span>按公开捐赠记录汇总</span><span>金额单位：人民币</span><span>年度榜按捐赠日期统计</span></div>
+    </div>
+  </section>
+
+  <section class="donation-final section-pad"><div><p class="eyebrow">FOR THE LONG ROAD AHEAD</p><h2>让热爱，成为长久的力量。</h2><p>捐赠通道正在筹备。支持者名录将随真实捐赠记录持续更新。</p></div><a class="button button-ghost" routerLink="/roadmap">查看项目演进路线 <span>↗</span></a></section>
+</div>

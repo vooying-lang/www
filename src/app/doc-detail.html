@@ -1,0 +1,29 @@
+@if (loading()) {
+  <div class="doc-loading section-pad"><span></span><p>正在加载文档…</p></div>
+} @else if (notFound()) {
+  <div class="doc-not-found section-pad"><p class="eyebrow">404 / NOT FOUND</p><h1>没有找到这篇文档</h1><p>它可能已被移动、删除或尚未发布。</p><a routerLink="/docs">返回文档中心 <span>↗</span></a></div>
+} @else if (doc(); as current) {
+  <div class="doc-detail-page section-pad">
+    <div class="doc-breadcrumb">
+      @if (customPage()) {
+        <a routerLink="/">首页</a><span>/</span><strong>{{ current.title }}</strong>
+      } @else {
+        <a routerLink="/docs">文档中心</a><span>/</span><span>{{ current.category }}</span><span>/</span><strong>{{ current.title }}</strong>
+      }
+    </div>
+    <div class="doc-detail-layout" [class.custom-page-layout]="customPage()">
+      @if (!customPage()) {
+        <aside class="doc-sidebar"><span class="sidebar-title">技术文档</span><nav>@for (item of docs(); track item.id) {<a [routerLink]="['/docs', item.id]" [class.active]="item.id === current.id"><span>{{ item.index }}</span>{{ item.title }}</a>}</nav><a class="sidebar-back" routerLink="/docs">← 全部文档</a></aside>
+      }
+      <article class="doc-article">
+        <header class="article-header"><div class="article-label"><span>{{ current.category }}</span><i>MARKDOWN</i></div><h1>{{ current.title }}</h1><p>{{ current.subtitle }}</p></header>
+        @if (!hasMarkdown() && !customPage() && current.intro) {<p class="article-lead">{{ current.intro }}</p>}
+        @if (!hasMarkdown() && current.points.length) {<ul class="article-points">@for (point of current.points; track point) {<li><span>✓</span>{{ point }}</li>}</ul>}
+        @if (current.code) {<div class="article-code"><app-code-block [code]="current.code" [filename]="current.id + '.vy'" /></div>}
+        <div class="markdown-body" [innerHTML]="rendered()"></div>
+        <footer class="article-footer">@if (customPage()) {<a routerLink="/">← 返回首页</a>} @else {<a routerLink="/docs">← 返回文档中心</a>}<span>悟滢语言 / vooying-lang / vylang</span></footer>
+      </article>
+      <aside class="doc-toc"><span>本页目录</span>@if (headings().length) {<nav>@for (heading of headings(); track heading.id) {<a [href]="'#' + heading.id" [class.subheading]="heading.level > 2">{{ heading.text }}</a>}</nav>} @else {<p>本文没有章节标题。</p>}<a class="toc-top" href="#top">↑ 返回顶部</a></aside>
+    </div>
+  </div>
+}

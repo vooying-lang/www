@@ -1,0 +1,437 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "hello",
+      "file": "hello.vy",
+      "label": "简洁表达",
+      "description": "表达式优先，递归也可以清晰直观。",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    println(\"Hello, vylang!\");\n    println(fib(10));\n}",
+      "output": "Hello, vylang!\n55"
+    },
+    {
+      "id": "concurrency",
+      "file": "concurrency.vy",
+      "label": "结构化并发",
+      "description": "启动与挂起清晰可见，任务结果自然汇合。",
+      "code": "fn worker() {\n    timer::sleep(1ms).await;\n    println(\"worker woke\");\n}\n\nfn main() {\n    let h = spawn worker() as \"worker\";\n    timer::sleep(3ms).await;\n    match h.wait().await {\n        Ok(_) => println(\"joined\"),\n        Err(_) => println(\"unexpected\"),\n    }\n}",
+      "output": "worker woke\njoined"
+    },
+    {
+      "id": "parallel",
+      "file": "parallel.vy",
+      "label": "数据并行",
+      "description": "用 pfor 表达并行循环与归约。",
+      "code": "fn square_sum(n: i64) -> i64 {\n    let a = [0; n];\n    pfor i in 0..n {\n        a[i] = i * i;\n    }\n    let total = pfor i in 0..n reduce(0, |x, y| x + y) {\n        a[i]\n    };\n    total\n}\n\nfn main() {\n    println(square_sum(10));\n}",
+      "output": "285"
+    },
+    {
+      "id": "types",
+      "file": "types.vy",
+      "label": "代数数据类型",
+      "description": "枚举与模式匹配，让每种形状都有明确去向。",
+      "code": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n}\n\nfn area(s: Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 3.141592 * r * r,\n        Shape::Rect { w, h } => w * h,\n    }\n}\n\nfn main() {\n    println(area(Shape::Circle(2.0)));\n    println(area(Shape::Rect { w: 3.0, h: 4.0 }));\n}",
+      "output": "12.566368\n12"
+    },
+    {
+      "id": "comptime",
+      "file": "comptime.vy",
+      "label": "编译期计算",
+      "description": "把可确定的工作留在编译期。",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    let answer = comptime { fib(10) };\n    println(answer);\n}",
+      "output": "55"
+    }
+  ],
+  "memoryModes": [
+    {
+      "id": "auto",
+      "name": "Auto",
+      "kicker": "默认 · 省心档",
+      "title": "让编译器做正确的决定。",
+      "description": "编译器证明非逃逸的分配在最后使用点释放，其余交由垃圾回收兜底。静态所有权与借用纪律始终不变。",
+      "command": "vyc exe --gc=auto app.vy",
+      "tags": [
+        "证明驱动",
+        "最后使用点释放",
+        "GC 兜底"
+      ],
+      "used": 13
+    },
+    {
+      "id": "explicit",
+      "name": "Explicit",
+      "kicker": "性能档",
+      "title": "确定释放，共享有序。",
+      "description": "普通值无条件尽快释放，GC 堆只承载 Rc、Arc 与 Gc 家族等共享数据。把确定性握在手中，同时保留共享表达能力。",
+      "command": "vyc exe --gc=explicit app.vy",
+      "tags": [
+        "尽早释放",
+        "共享数据追踪",
+        "确定性优先"
+      ],
+      "used": 8
+    },
+    {
+      "id": "off",
+      "name": "Off",
+      "kicker": "NO-GC · 嵌入式档",
+      "title": "没有 GC，也不牺牲安全。",
+      "description": "关闭全部 GC 服务，普通值尽早释放并复用空闲存储。适合要求确定性资源行为的场景，Gc 家族会在编译期明确拒绝。",
+      "command": "vyc exe --gc=off app.vy",
+      "tags": [
+        "零 GC 服务",
+        "空闲链复用",
+        "确定性资源"
+      ],
+      "used": 4
+    }
+  ],
+  "tools": [
+    {
+      "id": "run",
+      "name": "vyc run",
+      "title": "想法，立即运行。",
+      "description": "脚本模式按书写顺序执行顶层语句；若存在 main，则随后调用。适合快速验证、自动化脚本与语言实验。",
+      "command": "vyc run hello.vy",
+      "capabilities": [
+        "顶层语句",
+        "脚本参数 args()",
+        "共享语言前端"
+      ]
+    },
+    {
+      "id": "check",
+      "name": "vyc check",
+      "title": "错误，止步于运行之前。",
+      "description": "执行名称解析、类型检查与静态语义分析。统一诊断系统让问题有明确位置、错误码与修改线索。",
+      "command": "vyc check hello.vy",
+      "capabilities": [
+        "定宽类型检查",
+        "所有权与借用分析",
+        "结构化诊断"
+      ]
+    },
+    {
+      "id": "exe",
+      "name": "vyc exe",
+      "title": "源码，直达原生。",
+      "description": "经完整中端优化与机器码管线生成原生 ELF。自产汇编与链接能力，不依赖外部汇编器。",
+      "command": "vyc exe --gc=auto hello.vy",
+      "capabilities": [
+        "原生 ELF",
+        "并行代码生成",
+        "三档内存策略"
+      ]
+    },
+    {
+      "id": "build",
+      "name": "vy build",
+      "title": "从单文件，走向完整工程。",
+      "description": "面向项目的构建入口，支持工作区、path 依赖、确定性任务编排与内容寻址缓存。",
+      "command": "vy build -R",
+      "capabilities": [
+        "Workspace 编排",
+        "增量缓存",
+        "可复现构建"
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "id": "language",
+      "index": "01",
+      "title": "语言指南",
+      "subtitle": "表达式、类型与模式匹配",
+      "intro": "vylang 采用表达式优先的语法、定宽标量类型与推断优先的设计。脚本与原生程序共享前端，既可以快速执行，也可以编译为原生 ELF。",
+      "points": [
+        "定宽整型与浮点类型，跨宽运算需要显式转换",
+        "支持泛型、trait、枚举、模式匹配与闭包",
+        "if、match、loop 等均可作为表达式",
+        "支持顶层语句的脚本模式与 fn main 程序入口"
+      ],
+      "code": "fn greet(name: str) {\n    println(\"Hello, \" + name);\n}\n\ngreet(\"vylang\");",
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "generics",
+      "index": "02",
+      "title": "泛型与 Trait",
+      "subtitle": "单态化、关联项与动态派发",
+      "intro": "类型参数、const 泛型、参数包、Trait 和 dyn Trait 的使用方式与边界。",
+      "points": ["泛型单态化", "Trait 与关联项", "静态派发与 dyn Trait"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "functions",
+      "index": "03",
+      "title": "函数与闭包",
+      "subtitle": "参数、变参、尾随 lambda 与可调用值",
+      "intro": "默认参数、命名实参、数组脱糖变参、尾随 lambda 和统一可调用模型。",
+      "points": ["默认参数与命名实参", "变参与尾随 lambda", "闭包捕获与函数值"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "comptime",
+      "index": "04",
+      "title": "编译期与宏",
+      "subtitle": "comptime、反射与声明式宏",
+      "intro": "在编译期完成求值、类型反射、宏展开和受控输入。",
+      "points": ["comptime 求值", "声明与语义反射", "声明式宏与 derive"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "memory",
+      "index": "05",
+      "title": "内存管理",
+      "subtitle": "所有权、借用与三档回收",
+      "intro": "所有权、借用检查与生命周期推断共同构成 vylang 的内存安全基础。Auto、Explicit、Off 三档只改变回收策略，不改变静态安全纪律。",
+      "points": [
+        "控制流驱动的借用存活域分析",
+        "移动语义与最后使用点析构",
+        "非空引用，以 Option / Result 表达缺席与失败",
+        "Arena 区域与编译期逃逸检查"
+      ],
+      "code": "let values = [1, 2, 3];\nlet first = values.first();\nmatch first {\n    Some(value) => println(value),\n    None => println(\"empty\"),\n}",
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "concurrency",
+      "index": "06",
+      "title": "并发模型",
+      "subtitle": "无栈协程、通道与 Actor",
+      "intro": "vylang 以无栈协程为统一机制，通过 spawn 标记任务启动、.await 标记挂起点，并提供结构化并发、通道家族与 Actor 模型。",
+      "points": [
+        "scope 结构化并发与取消传播",
+        "Mpsc、Oneshot、Broadcast、Watch 等通道",
+        "select、异步同步原语与任务管理",
+        "pfor 数据并行与确定性归约"
+      ],
+      "code": "let h = spawn worker() as \"worker\";\nmatch h.wait().await {\n    Ok(_) => println(\"done\"),\n    Err(_) => println(\"failed\"),\n}",
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "data-types",
+      "index": "07",
+      "title": "进阶类型",
+      "subtitle": "递归类型、SIMD、精化类型与学科域",
+      "intro": "面向数据建模、数值计算与边界契约的进阶类型能力。",
+      "points": ["递归 ADT 与多载荷枚举", "SIMD 车道向量", "精化类型与学科域"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "tooling",
+      "index": "11",
+      "title": "构建工具",
+      "subtitle": "vyc、vy 与可复现构建",
+      "intro": "vyc 是编译器与单文件工具入口，vy 是面向项目的构建与包管理入口。两者共享构建实现，面向不同工作流。",
+      "points": [
+        "vyc run：解释执行脚本",
+        "vyc check：静态检查与诊断",
+        "vyc exe：自产原生 ELF，无外部汇编器依赖",
+        "vy build：项目构建、依赖编排与内容寻址缓存"
+      ],
+      "code": "vyc check hello.vy\nvyc run hello.vy\nvyc exe hello.vy\nvy build -R",
+      "category": "编译与工具",
+      "published": true
+    },
+    {
+      "id": "architecture",
+      "index": "12",
+      "title": "编译器架构",
+      "subtitle": "当前管线与目标编译架构",
+      "intro": "仓库分为语言规范、编译器、库族、运行时与工具链五个领域。单向分层与明确契约让每一阶段可以独立验证、持续演进。",
+      "points": [
+        "前端：词法、语法与源码结构",
+        "中端：类型、借用与优化",
+        "后端：机器码、寄存器分配与 ELF",
+        "运行时与构建驱动：执行、运行时与构建编排"
+      ],
+      "code": "source.vy\n  → 词法分析 → 语法分析 → 语义整理\n  → 类型检查 → 借用检查 → 优化\n  → 原生代码 → ELF",
+      "category": "编译与工具",
+      "published": true
+    },
+    {
+      "id": "testing",
+      "index": "13",
+      "title": "测试与验证",
+      "subtitle": "单元测试、差分与能力矩阵",
+      "intro": "使用 #[test] 验证程序，通过差分与能力矩阵确认执行域支持范围。",
+      "points": ["vyc test 单元测试", "双后端与并行差分", "能力矩阵证据口径"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "syntax-style",
+      "index": "14",
+      "title": "可配置书写风格",
+      "subtitle": "实验性设计草案 · 尚未实现",
+      "intro": "研究由项目配置选择源码书写形式，同时保持标准语法、唯一语义与运行时零额外开销。",
+      "points": ["关键字、类型名与运算符别名", "声明、循环与布局候选形式", "宏、跨包与诊断边界"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "effects",
+      "index": "08",
+      "title": "代数效应",
+      "subtitle": "让副作用成为可见的接口",
+      "intro": "Effect handlers 将计算与副作用解释分离。效应行描述函数能力，handler 在词法作用域内处理操作，一次性续延恢复被捕获的计算。",
+      "points": [
+        "名义化效应与开放 effect row",
+        "deep / shallow / partial handlers",
+        "一次性线性续延与编译器变换",
+        "Effect handlers 使用 v6 预览门禁"
+      ],
+      "code": "effect State<S> {\n    fn get() -> S;\n    fn set(value: S);\n}\n\nfn answer() -> i64 with {State<i64>} {\n    perform State::<i64>::set(42);\n    perform State::<i64>::get()\n}",
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "attributes",
+      "index": "09",
+      "title": "属性与语言版本",
+      "subtitle": "条件编译、派生与特性门禁",
+      "intro": "使用属性表达元数据，通过语言版本明确源码规则。",
+      "points": ["属性注册表与 cfg", "派生协议", "语言版本模型"],
+      "category": "语言设计",
+      "published": true
+    },
+    {
+      "id": "interop",
+      "index": "10",
+      "title": "FFI 与底层能力",
+      "subtitle": "crABI、内联汇编、裸指针与 GPU",
+      "intro": "理解 C 边界、原生接口和底层能力的显式安全边界。",
+      "points": ["crABI 与 C 类型", "内联汇编与裸指针", "GPU 与 bare 能力边界"],
+      "category": "语言设计",
+      "published": true
+    }
+  ],
+  "faqs": [
+    {
+      "question": "vylang 与 Rust、C++ 的关系是什么？",
+      "answer": "vylang 是一门独立设计的系统编程语言，不是 Rust 或 C++ 的前端。它同样重视内存安全与原生性能，但从语法、类型、编译管线到运行时均自主设计。当前编译器由 Rust 实现，终态目标是使用 vylang 完成自举。"
+    },
+    {
+      "question": "关闭 GC 后，还能保证内存安全吗？",
+      "answer": "三种档位共享同一套静态所有权与借用纪律。--gc=off 只是关闭运行时 GC 服务，普通值尽早释放并复用空闲存储，并不关闭类型或借用检查。Gc 家族在该档位会被编译器明确拒绝。"
+    },
+    {
+      "question": "vylang 是否依赖外部编译后端或汇编器？",
+      "answer": "不依赖。当前原生管线覆盖词法分析、语法分析、类型与借用检查、优化、机器码和 ELF 生成。自产汇编与链接能力是项目的核心设计之一。"
+    },
+    {
+      "question": "现在可以在哪些平台使用？",
+      "answer": "当前完整实现目标是 Linux x86-64。其他架构、freestanding、嵌入式与更多操作系统属于已登记的目标体系与后续实施路线，官网不会将它们表述为已经可用。"
+    },
+    {
+      "question": "vylang 适合脚本还是大型工程？",
+      "answer": "两种工作流都被纳入设计：vyc run 提供轻量脚本执行，vyc exe 生成原生程序，vy build 则负责 workspace、依赖和可复现构建。项目仍在持续演进，选择用于生产环境前应结合当前实现范围进行评估。"
+    }
+  ],
+  "pages": [
+    {
+      "slug": "about",
+      "title": "关于悟滢语言",
+      "summary": "项目定位、设计原则与品牌说明。",
+      "file": "content/pages/about.md"
+    },
+    {
+      "slug": "acknowledgements",
+      "title": "参考与致谢",
+      "summary": "感谢为项目提供参考与启发的语言、编译器及工具社区。",
+      "file": "content/pages/acknowledgements.md"
+    },
+    {
+      "slug": "community",
+      "title": "社区",
+      "summary": "学习、交流和参与悟滢语言项目。",
+      "file": "content/pages/community.md"
+    },
+    {
+      "slug": "news",
+      "title": "新闻",
+      "summary": "版本发布、项目进展与社区公告。",
+      "file": "content/pages/news.md"
+    },
+    {
+      "slug": "license",
+      "title": "通用授权条款",
+      "summary": "工具链使用、用户程序、非商业修改、商业服务与贡献授权条款。",
+      "file": "content/pages/license.md"
+    }
+  ],
+  "pageContents": [
+    {
+      "id": "home",
+      "title": "系统编程的",
+      "accent": "下一种可能。",
+      "subtitle": "安全不是附加检查，性能不是事后补偿。vylang 将现代类型、三档内存管理与原生编译管线融为一体，为下一代系统软件提供清晰而强大的表达。",
+      "file": "content/pages/home.md",
+      "name": "首页"
+    },
+    {
+      "id": "features",
+      "title": "一门语言，",
+      "accent": "完整的系统世界。",
+      "subtitle": "不在安全与性能之间做单选题。vylang 让类型、编译器和运行时协同设计，把复杂性转化为可验证的工程能力。",
+      "file": "content/pages/features.md",
+      "name": "语言特性"
+    },
+    {
+      "id": "lab",
+      "title": "不止观看，",
+      "accent": "亲手探索。",
+      "subtitle": "五组真实 vylang 语法切片。切换示例，观察从简洁脚本到原生并发的不同表达。",
+      "file": "content/pages/lab.md",
+      "name": "语言实验室"
+    },
+    {
+      "id": "memory",
+      "title": "一种安全模型。",
+      "accent": "三种内存策略。",
+      "subtitle": "场景不同，回收策略可以不同；安全标准，从不改变。点击档位，查看每种策略的工作方式。",
+      "file": "content/pages/memory.md",
+      "name": "内存管理"
+    },
+    {
+      "id": "concurrency",
+      "title": "百万任务之前，",
+      "accent": "先让每一步清晰。",
+      "subtitle": "统一的无栈协程模型，让任务启动、挂起、等待与取消都有明确语义。默认推荐消息传递，也为性能敏感场景保留共享内存同步原语。",
+      "file": "content/pages/concurrency.md",
+      "name": "并发模型"
+    },
+    {
+      "id": "compiler",
+      "title": "每一层，",
+      "accent": "都掌握在自己手中。",
+      "subtitle": "语言与编译器协同设计，不让历史包袱决定未来。每一阶段都有清晰边界，每一次变换都有据可查。",
+      "file": "content/pages/compiler.md",
+      "name": "编译器"
+    },
+    {
+      "id": "tooling",
+      "title": "从想法到产物，",
+      "accent": "一条工具链。",
+      "subtitle": "轻量探索与完整工程不必二选一。点击命令，了解每个工具在整个工作流中的位置。",
+      "file": "content/pages/tooling.md",
+      "name": "工具链"
+    },
+    {
+      "id": "roadmap",
+      "title": "今天的工程，",
+      "accent": "明天的语言生态。",
+      "subtitle": "路线图不是发布日期承诺，而是架构演进方向。每一步都以完整测试与差分验证为验收标准。",
+      "file": "content/pages/roadmap.md",
+      "name": "演进路线"
+    }
+  ]
+}

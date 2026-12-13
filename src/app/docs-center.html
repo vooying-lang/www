@@ -1,0 +1,48 @@
+<div class="docs-page docs-flat-page section-pad">
+  <header class="docs-hero">
+    <div><p class="eyebrow">vooying-lang / LEARNING CENTER</p><h1>文档</h1><p>为官网读者重新整理的语言教程。从第一个程序开始，逐步理解语言、工具与编译架构。</p><blockquote class="docs-poem-quote docs-opening-quote"><span aria-hidden="true"></span><p>昨夜西风凋碧树，独上高楼，望尽天涯路</p><span aria-hidden="true"></span></blockquote></div>
+    <div class="docs-count"><strong>{{ documents().length }}</strong><span>专题教程<br />循序渐进</span></div>
+  </header>
+
+  <div class="docs-flat-layout grammar-layout">
+    <aside class="docs-flat-sidebar grammar-sidebar">
+      @for (group of groups(); track group.category) {
+        <section class="docs-nav-group"><span>{{ group.label }}</span><nav [attr.aria-label]="group.label">@for (item of group.documents; track item.id) {<a [routerLink]="['/docs']" [fragment]="item.id" [class.active]="item.id === selectedId()" [title]="item.subtitle" (click)="selectDocument(item.id)"><span>{{ item.index }}</span>{{ item.title }}</a>}</nav></section>
+      }
+      <a class="sidebar-back" routerLink="/examples">在示例库中实践 <span>↗</span></a>
+    </aside>
+
+    <main class="docs-flat-content grammar-content">
+      @if (loading()) {
+        <div class="flat-doc-loading"><span></span><p>正在准备官网教程…</p></div>
+      } @else if (error()) {
+        <div class="grammar-error"><p class="eyebrow">GUIDE UNAVAILABLE</p><h2>暂时无法显示教程</h2><p>{{ error() }}</p><button type="button" (click)="retry()">重新读取</button></div>
+      } @else if (selectedDocument(); as current) {
+        <article class="grammar-document" [attr.aria-labelledby]="'guide-title-' + current.id">
+          <header class="grammar-document-header"><div class="article-label"><span>{{ current.category || '官网教程' }}</span><i>{{ current.id === 'syntax-style' ? 'EXPERIMENTAL DRAFT' : 'LEARNING GUIDE' }}</i></div><h2 [id]="'guide-title-' + current.id">{{ current.title }}</h2><p>{{ current.subtitle }}</p><span class="grammar-sections">{{ current.id === 'syntax-style' ? '实验性设计草案 · 当前尚未实现' : '依据项目语法整理 · 官网阅读版' }}</span></header>
+          @if (contentLoading()) {
+            <div class="flat-doc-loading"><span></span><p>正在整理本章内容…</p></div>
+          } @else {
+            <div class="markdown-body guide-markdown" [innerHTML]="rendered()"></div>
+          }
+          <nav class="guide-pagination" aria-label="相邻教程">
+            @if (previousDocument(); as previous) {<button type="button" (click)="selectDocument(previous.id)"><span>上一章</span><strong>{{ previous.title }}</strong></button>} @else {<span></span>}
+            @if (nextDocument(); as next) {<button class="next" type="button" (click)="selectDocument(next.id)"><span>下一章</span><strong>{{ next.title }}</strong></button>}
+          </nav>
+        </article>
+        <blockquote class="docs-poem-quote docs-flow-quote"><span aria-hidden="true"></span><p>衣带渐宽终不悔，为伊消得人憔悴</p><span aria-hidden="true"></span></blockquote>
+        <blockquote class="docs-poem-quote docs-closing-quote"><span aria-hidden="true"></span><p>众里寻他千百度，蓦然回首，那人却在灯火阑珊处</p><span aria-hidden="true"></span></blockquote>
+      }
+    </main>
+
+    <aside class="doc-toc grammar-toc">
+      <span>本页目录</span>
+      @if (headings().length) {
+        <nav aria-label="本页目录">@for (heading of headings(); track heading.id) {<a [href]="'#' + heading.id" [class.subheading]="heading.level > 2" (click)="scrollToHeading(heading.id, $event)">{{ heading.text }}</a>}</nav>
+      } @else {
+        <p>本文没有章节标题。</p>
+      }
+      <a class="toc-top" href="#top">↑ 返回顶部</a>
+    </aside>
+  </div>
+</div>

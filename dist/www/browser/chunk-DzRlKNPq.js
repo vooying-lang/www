@@ -1,0 +1,1 @@
+var r={hello:`基础语法`,concurrency:`并发编程`,parallel:`并发编程`,types:`类型系统`,comptime:`编译期计算`};function o(e){return e.category||r[e.id]||`综合示例`}function t(e){return e.level||(e.id===`hello`?`入门`:`进阶`)}export{t as n,o as t};

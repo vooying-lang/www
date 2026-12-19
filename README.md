@@ -1,4 +1,2 @@
-# Www
-
 # www.vylang.com
 

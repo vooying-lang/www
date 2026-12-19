@@ -1,0 +1,29 @@
+name: vooying-lang
+
+on:
+  push:
+    branches: [main]        # 你的默认分支名，可能是 master
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22      # 与本地 ng 版本匹配
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build -- --base-href=/www/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/www/browser   # Angular 17+ 路径带 browser；旧版是 dist/<项目名>
+
+      - uses: actions/deploy-pages@v4

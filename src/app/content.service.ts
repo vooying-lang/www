@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { DEFAULT_PAGE_CONTENTS, DEFAULT_SITE_CONTENT, SiteContent } from './site-content';
+import { DocSection } from './content';
 
 @Injectable({ providedIn: 'root' })
 export class ContentService {
@@ -31,13 +32,19 @@ export class ContentService {
     return response.text();
   }
 
+  async loadDocMarkdown(levelId: string, doc: DocSection): Promise<string> {
+    if (doc.body !== undefined) return doc.body;
+    return this.loadMarkdown(`content/docs/${levelId}/${doc.id}.md`);
+  }
+
   private normalize(value: SiteContent): SiteContent {
     return {
       version: 1,
       examples: Array.isArray(value.examples) ? value.examples : [],
       memoryModes: Array.isArray(value.memoryModes) ? value.memoryModes : [],
       tools: Array.isArray(value.tools) ? value.tools : [],
-      docs: Array.isArray(value.docs) ? value.docs : [],
+      docLevels: Array.isArray(value.docLevels) ? value.docLevels : structuredClone(DEFAULT_SITE_CONTENT.docLevels),
+      manualLevels: Array.isArray(value.manualLevels) ? value.manualLevels : structuredClone(DEFAULT_SITE_CONTENT.manualLevels),
       faqs: Array.isArray(value.faqs) ? value.faqs : [],
       pages: Array.isArray(value.pages) ? value.pages : [],
       pageContents: Array.isArray(value.pageContents) ? value.pageContents : structuredClone(DEFAULT_PAGE_CONTENTS),

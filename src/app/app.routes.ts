@@ -14,7 +14,8 @@ export const routes: Routes = [
   { path: 'examples/:id', loadComponent: () => import('./example-detail').then((module) => module.ExampleDetail) },
   { path: 'donate', loadComponent: () => import('./donation').then((module) => module.DonationPage) },
   { path: 'docs', loadComponent: () => import('./docs-center').then((module) => module.DocsCenter) },
-  { path: 'docs/:id', loadComponent: () => import('./doc-detail').then((module) => module.DocDetail) },
+  { path: 'docs/:level', loadComponent: () => import('./docs-level').then((module) => module.DocsLevel) },
+  { path: 'docs/:level/:id', loadComponent: () => import('./doc-detail').then((module) => module.DocDetail) },
   { path: 'pages/:slug', loadComponent: () => import('./doc-detail').then((module) => module.DocDetail), data: { custom: true } },
   { path: '**', redirectTo: '' },
 ];

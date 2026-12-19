@@ -1,48 +1,45 @@
-<div class="docs-page docs-flat-page section-pad">
-  <header class="docs-hero">
-    <div><p class="eyebrow">vooying-lang / LEARNING CENTER</p><h1>文档</h1><p>为官网读者重新整理的语言教程。从第一个程序开始，逐步理解语言、工具与编译架构。</p><blockquote class="docs-poem-quote docs-opening-quote"><span aria-hidden="true"></span><p>昨夜西风凋碧树，独上高楼，望尽天涯路</p><span aria-hidden="true"></span></blockquote></div>
-    <div class="docs-count"><strong>{{ documents().length }}</strong><span>专题教程<br />循序渐进</span></div>
-  </header>
+<div class="docs-page docs-home-page section-pad">
+  @if (loading()) {
+    <div class="flat-doc-loading docs-page-loading"><span></span><p>正在准备学习路径…</p></div>
+  } @else {
+    <header class="docs-hero docs-home-hero">
+      <div><p class="eyebrow">vooying-lang / LEARNING CENTER</p><h1>文档</h1><p>选择适合当前阶段的学习路径。每个难度都有独立的教程体系，从第一行代码到语言内部的完整世界。</p></div>
+      <div class="docs-count"><strong>03</strong><span>独立路径<br />各自深入</span></div>
+    </header>
 
-  <div class="docs-flat-layout grammar-layout">
-    <aside class="docs-flat-sidebar grammar-sidebar">
-      @for (group of groups(); track group.category) {
-        <section class="docs-nav-group"><span>{{ group.label }}</span><nav [attr.aria-label]="group.label">@for (item of group.documents; track item.id) {<a [routerLink]="['/docs']" [fragment]="item.id" [class.active]="item.id === selectedId()" [title]="item.subtitle" (click)="selectDocument(item.id)"><span>{{ item.index }}</span>{{ item.title }}</a>}</nav></section>
-      }
-      <a class="sidebar-back" routerLink="/examples">在示例库中实践 <span>↗</span></a>
-    </aside>
+    @if (error()) {
+      <div class="grammar-error"><p class="eyebrow">GUIDES UNAVAILABLE</p><h2>暂时无法读取教程</h2><p>{{ error() }}</p><button type="button" (click)="retry()">重新读取</button></div>
+    } @else {
+      <main class="docs-level-grid" aria-label="选择学习难度">
+        @for (level of levels(); track level.id) {
+          <a class="docs-level-card docs-level-{{ level.id }}" [routerLink]="['/docs', level.id]">
+            <div class="docs-level-card-top"><span>{{ level.eyebrow }}</span><i>0{{ $index + 1 }}</i></div>
+            <div class="docs-level-card-title"><span>{{ level.name }}</span><h2>{{ level.title }}</h2></div>
+            <p class="docs-level-card-description">{{ level.description }}</p>
+            <blockquote class="docs-level-card-poem"><p>{{ level.poem }}</p></blockquote>
+            <div class="docs-level-card-footer"><span>{{ level.docs.length }} 篇独立教程</span><strong>进入{{ level.name }} <i>↗</i></strong></div>
+          </a>
+        }
+      </main>
 
-    <main class="docs-flat-content grammar-content">
-      @if (loading()) {
-        <div class="flat-doc-loading"><span></span><p>正在准备官网教程…</p></div>
-      } @else if (error()) {
-        <div class="grammar-error"><p class="eyebrow">GUIDE UNAVAILABLE</p><h2>暂时无法显示教程</h2><p>{{ error() }}</p><button type="button" (click)="retry()">重新读取</button></div>
-      } @else if (selectedDocument(); as current) {
-        <article class="grammar-document" [attr.aria-labelledby]="'guide-title-' + current.id">
-          <header class="grammar-document-header"><div class="article-label"><span>{{ current.category || '官网教程' }}</span><i>{{ current.id === 'syntax-style' ? 'EXPERIMENTAL DRAFT' : 'LEARNING GUIDE' }}</i></div><h2 [id]="'guide-title-' + current.id">{{ current.title }}</h2><p>{{ current.subtitle }}</p><span class="grammar-sections">{{ current.id === 'syntax-style' ? '实验性设计草案 · 当前尚未实现' : '依据项目语法整理 · 官网阅读版' }}</span></header>
-          @if (contentLoading()) {
-            <div class="flat-doc-loading"><span></span><p>正在整理本章内容…</p></div>
-          } @else {
-            <div class="markdown-body guide-markdown" [innerHTML]="rendered()"></div>
+      <section class="docs-resource-section" aria-labelledby="reference-manuals-title">
+        <header class="docs-resource-header"><p class="eyebrow">REFERENCE MANUALS</p><h2 id="reference-manuals-title">参考手册</h2><p>从语言规则到工具命令，快速找到需要查阅的资料。</p></header>
+        <div class="docs-resource-grid">
+          @for (item of referenceLinks; track item.title) {
+            <a class="docs-level-card docs-resource-card" [routerLink]="item.route"><div class="docs-resource-card-top"><span>REFERENCE</span><i>↗</i></div><h3>{{ item.title }}</h3><p>{{ item.description }}</p></a>
           }
-          <nav class="guide-pagination" aria-label="相邻教程">
-            @if (previousDocument(); as previous) {<button type="button" (click)="selectDocument(previous.id)"><span>上一章</span><strong>{{ previous.title }}</strong></button>} @else {<span></span>}
-            @if (nextDocument(); as next) {<button class="next" type="button" (click)="selectDocument(next.id)"><span>下一章</span><strong>{{ next.title }}</strong></button>}
-          </nav>
-        </article>
-        <blockquote class="docs-poem-quote docs-flow-quote"><span aria-hidden="true"></span><p>衣带渐宽终不悔，为伊消得人憔悴</p><span aria-hidden="true"></span></blockquote>
-        <blockquote class="docs-poem-quote docs-closing-quote"><span aria-hidden="true"></span><p>众里寻他千百度，蓦然回首，那人却在灯火阑珊处</p><span aria-hidden="true"></span></blockquote>
-      }
-    </main>
+        </div>
+      </section>
 
-    <aside class="doc-toc grammar-toc">
-      <span>本页目录</span>
-      @if (headings().length) {
-        <nav aria-label="本页目录">@for (heading of headings(); track heading.id) {<a [href]="'#' + heading.id" [class.subheading]="heading.level > 2" (click)="scrollToHeading(heading.id, $event)">{{ heading.text }}</a>}</nav>
-      } @else {
-        <p>本文没有章节标题。</p>
-      }
-      <a class="toc-top" href="#top">↑ 返回顶部</a>
-    </aside>
-  </div>
+      <section class="docs-resource-section docs-application-section" aria-labelledby="application-guides-title">
+        <header class="docs-resource-header"><p class="eyebrow">APPLICATION GUIDES</p><h2 id="application-guides-title">在应用领域中点亮您的技能树</h2></header>
+        <div class="docs-resource-grid">
+          @for (item of applicationLinks; track item.title) {
+            <a class="docs-level-card docs-resource-card" [routerLink]="item.route"><div class="docs-resource-card-top"><span>APPLICATION</span><i>↗</i></div><h3>{{ item.title }}</h3><p>{{ item.description }}</p></a>
+          }
+        </div>
+      </section>
+
+    }
+  }
 </div>

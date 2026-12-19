@@ -1,4 +1,4 @@
-import { CodeExample, DocSection, FaqItem, MemoryMode, ToolCommand, CODE_EXAMPLES, DOC_SECTIONS, FAQS, MEMORY_MODES, TOOL_COMMANDS } from './content';
+import { CodeExample, DocLevel, FaqItem, MemoryMode, ToolCommand, CODE_EXAMPLES, DOC_LEVELS, DOC_MANUAL_LEVELS, FAQS, MEMORY_MODES, TOOL_COMMANDS } from './content';
 
 export interface CustomPage {
   slug: string;
@@ -21,7 +21,8 @@ export interface SiteContent {
   examples: CodeExample[];
   memoryModes: MemoryMode[];
   tools: ToolCommand[];
-  docs: DocSection[];
+  docLevels: DocLevel[];
+  manualLevels: DocLevel[];
   faqs: FaqItem[];
   pages: CustomPage[];
   pageContents: LandingPageContent[];
@@ -43,11 +44,21 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   examples: CODE_EXAMPLES,
   memoryModes: MEMORY_MODES,
   tools: TOOL_COMMANDS,
-  docs: DOC_SECTIONS.map((doc) => ({
-    ...doc,
-    category: doc.id === 'architecture' || doc.id === 'tooling' ? '编译与工具' : '语言设计',
-    body: undefined,
-    published: true,
+  docLevels: DOC_LEVELS.map((level) => ({
+    ...level,
+    docs: level.docs.map((doc) => ({
+      ...doc,
+      body: undefined,
+      published: true,
+    })),
+  })),
+  manualLevels: DOC_MANUAL_LEVELS.map((level) => ({
+    ...level,
+    docs: level.docs.map((doc) => ({
+      ...doc,
+      body: undefined,
+      published: true,
+    })),
   })),
   faqs: FAQS,
   pages: [

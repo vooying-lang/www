@@ -1,0 +1,39 @@
+<div class="docs-page section-pad">
+  @if (loading()) {
+    <div class="flat-doc-loading docs-page-loading"><span></span><p>正在整理文档…</p></div>
+  } @else if (notFound()) {
+    <div class="doc-not-found"><p class="eyebrow">404 / NOT FOUND</p><h1>没有找到这个文档目录</h1><p>请返回文档中心，选择需要查阅的内容。</p><a routerLink="/docs">返回文档中心 <span>↗</span></a></div>
+  } @else if (level(); as currentLevel) {
+    <header class="docs-hero docs-reading-hero">
+      <div>
+        <a class="docs-back-link" routerLink="/docs">← {{ currentLevel.manual ? '返回文档中心' : '选择其他难度' }}</a>
+        <p class="eyebrow">{{ currentLevel.eyebrow }}</p>
+        <h1>{{ currentLevel.name }}{{ currentLevel.manual ? '目录' : '文档' }}</h1>
+        <p>{{ currentLevel.description }}</p>
+        @if (currentLevel.poem) {<blockquote class="docs-active-poem"><p>{{ currentLevel.poem }}</p></blockquote>}
+      </div>
+      <div class="docs-count"><strong>{{ documents().length }}</strong><span>{{ currentLevel.manual ? '手册文档' : '独立教程' }}<br />{{ currentLevel.manual ? '按类查阅' : '由浅入深' }}</span></div>
+    </header>
+
+    @if (!currentLevel.manual) {
+      <nav class="docs-level-switch" aria-label="切换文档难度">
+        @for (level of levels(); track level.id) {
+          <a [routerLink]="['/docs', level.id]" [class.active]="level.id === currentLevel.id"><span>0{{ $index + 1 }}</span>{{ level.name }}</a>
+        }
+      </nav>
+    }
+
+    <main class="docs-guide-grid" [attr.aria-label]="currentLevel.name + '全部文档'">
+      @for (item of documents(); track item.id) {
+        <a class="docs-guide-card" [routerLink]="['/docs', currentLevel.id, item.id]">
+          <div class="docs-guide-card-top"><span>{{ item.index }}</span><i>↗</i></div>
+          <h2>{{ item.title }}</h2>
+          <h3>{{ item.subtitle }}</h3>
+          <p>{{ item.intro }}</p>
+          <ul>@for (point of item.points; track point) {<li>{{ point }}</li>}</ul>
+          <span class="docs-guide-read">{{ currentLevel.manual ? '阅读文档' : '阅读本章' }} <i>→</i></span>
+        </a>
+      }
+    </main>
+  }
+</div>

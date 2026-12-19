@@ -12,7 +12,7 @@ function evaluate(path, require) {
 
 const source = await readFile(new URL('../src/app/content.ts', import.meta.url), 'utf8');
 const language = evaluate({ source }, () => ({}));
-const { CODE_EXAMPLES, DOC_SECTIONS, FAQS, MEMORY_MODES, TOOL_COMMANDS } = language;
+const { CODE_EXAMPLES, DOC_LEVELS, DOC_MANUAL_LEVELS, FAQS, MEMORY_MODES, TOOL_COMMANDS } = language;
 const siteSource = await readFile(new URL('../src/app/site-content.ts', import.meta.url), 'utf8');
 const site = evaluate({ source: siteSource }, (id) => id === './content' ? language : {});
 const content = {
@@ -20,10 +20,21 @@ const content = {
   examples: CODE_EXAMPLES,
   memoryModes: MEMORY_MODES,
   tools: TOOL_COMMANDS,
-  docs: DOC_SECTIONS.map((doc) => ({
-    ...doc,
-    category: doc.id === 'architecture' || doc.id === 'tooling' ? '编译与工具' : '语言设计',
-    published: true,
+  docLevels: DOC_LEVELS.map((level) => ({
+    ...level,
+    docs: level.docs.map((doc) => ({
+      ...doc,
+      body: undefined,
+      published: true,
+    })),
+  })),
+  manualLevels: DOC_MANUAL_LEVELS.map((level) => ({
+    ...level,
+    docs: level.docs.map((doc) => ({
+      ...doc,
+      body: undefined,
+      published: true,
+    })),
   })),
   faqs: FAQS,
   pages: [

@@ -13,7 +13,7 @@
     </div>
     <div class="doc-detail-layout" [class.custom-page-layout]="customPage()">
       @if (!customPage()) {
-        <aside class="doc-sidebar"><span class="sidebar-title">{{ level()?.name }}{{ manualPage() ? '目录' : '教程' }}</span><nav>@for (item of docs(); track item.id) {<a [routerLink]="['/docs', level()?.id, item.id]" [class.active]="item.id === current.id"><span>{{ item.index }}</span>{{ item.title }}</a>}</nav><a class="sidebar-back" [routerLink]="['/docs', level()?.id]">← {{ manualPage() ? '本手册全部文档' : '本难度全部文档' }}</a></aside>
+        <aside class="doc-sidebar"><span class="sidebar-title">{{ level()?.name }}{{ manualPage() ? '目录' : '教程' }}</span><nav>@for (item of docs(); track item.id) {<a [routerLink]="['/docs', level()?.id, item.id]" [class.active]="item.id === current.id"><span>{{ item.index }}</span>{{ item.title }}</a>}</nav><a class="sidebar-back" routerLink="/docs">← 返回文档中心</a></aside>
       }
       <article class="doc-article">
         <header class="article-header"><div class="article-label"><span>{{ manualPage() ? current.category : level()?.name || current.category }}</span><i>{{ current.id === 'syntax-style' ? 'EXPERIMENTAL DRAFT' : manualPage() ? current.category === '应用指南' ? 'APPLICATION GUIDE' : 'REFERENCE MANUAL' : 'LEARNING GUIDE' }}</i></div><h1>{{ current.title }}</h1><p>{{ current.subtitle }}</p></header>
@@ -27,7 +27,7 @@
             @if (nextDocument(); as next) {<a class="next" [routerLink]="['/docs', level()?.id, next.id]"><span>下一章</span><strong>{{ next.title }}</strong></a>}
           </nav>
         }
-        <footer class="article-footer">@if (customPage()) {<a routerLink="/">← 返回首页</a>} @else {<a [routerLink]="['/docs', level()?.id]">← {{ manualPage() ? '返回本手册全部文档' : '返回本难度全部文档' }}</a>}<span>悟滢语言 / vooying-lang / vylang</span></footer>
+        <footer class="article-footer">@if (customPage()) {<a routerLink="/">← 返回首页</a>} @else {<a routerLink="/docs">← 返回文档中心</a>}<span>悟滢语言 / vooying-lang / vylang</span></footer>
       </article>
       <aside class="doc-toc"><span>本页目录</span>@if (headings().length) {<nav>@for (heading of headings(); track heading.id) {<a [href]="'#' + heading.id" [class.subheading]="heading.level > 2">{{ heading.text }}</a>}</nav>} @else {<p>本文没有章节标题。</p>}<a class="toc-top" href="#top">↑ 返回顶部</a></aside>
     </div>

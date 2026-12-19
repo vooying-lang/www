@@ -130,6 +130,17 @@ describe('DocsCenter', () => {
       imports: [DocsCenter, DocsLevel, DocDetail],
       providers: [provideRouter([
         { path: 'docs', component: DocsCenter },
+        { path: 'docs/beginner', redirectTo: 'docs/beginner/language' },
+        { path: 'docs/intermediate', redirectTo: 'docs/intermediate/language' },
+        { path: 'docs/advanced', redirectTo: 'docs/advanced/language' },
+        { path: 'docs/standard-library', redirectTo: 'docs/standard-library/containers' },
+        { path: 'docs/version-guide', redirectTo: 'docs/version-guide/attributes' },
+        { path: 'docs/vy-manual', redirectTo: 'docs/vy-manual/commands' },
+        { path: 'docs/language-manual', redirectTo: 'docs/language-manual/first-program' },
+        { path: 'docs/vyc-manual', redirectTo: 'docs/vyc-manual/commands' },
+        { path: 'docs/error-index', redirectTo: 'docs/error-index/check' },
+        { path: 'docs/cli-manual', redirectTo: 'docs/cli-manual/commands' },
+        { path: 'docs/embedded-manual', redirectTo: 'docs/embedded-manual/crabi' },
         { path: 'docs/:level', component: DocsLevel },
         { path: 'docs/:level/:id', component: DocDetail },
       ])],
@@ -143,36 +154,41 @@ describe('DocsCenter', () => {
     const compiled = harness.fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('.docs-level-grid > .docs-level-card').length).toBe(3);
     expect(compiled.querySelectorAll('.doc-article').length).toBe(0);
-    expect(compiled.querySelector('.docs-level-card[href="/docs/beginner"]')).toBeTruthy();
-    expect(compiled.querySelector('.docs-level-card[href="/docs/intermediate"]')).toBeTruthy();
-    expect(compiled.querySelector('.docs-level-card[href="/docs/advanced"]')).toBeTruthy();
+    expect(compiled.querySelector('.docs-level-card[href="/docs/beginner/language"]')).toBeTruthy();
+    expect(compiled.querySelector('.docs-level-card[href="/docs/intermediate/language"]')).toBeTruthy();
+    expect(compiled.querySelector('.docs-level-card[href="/docs/advanced/language"]')).toBeTruthy();
     expect(compiled.querySelectorAll('.docs-level-card-poem').length).toBe(3);
     expect(compiled.querySelectorAll('.docs-resource-card').length).toBe(8);
     const manualRoutes = Array.from(compiled.querySelectorAll('.docs-resource-card')).map((link) => link.getAttribute('href'));
     expect(manualRoutes).toEqual([
-      '/docs/standard-library',
-      '/docs/version-guide',
-      '/docs/vy-manual',
-      '/docs/language-manual',
-      '/docs/vyc-manual',
-      '/docs/error-index',
-      '/docs/cli-manual',
-      '/docs/embedded-manual',
+      '/docs/standard-library/containers',
+      '/docs/version-guide/attributes',
+      '/docs/vy-manual/commands',
+      '/docs/language-manual/first-program',
+      '/docs/vyc-manual/commands',
+      '/docs/error-index/check',
+      '/docs/cli-manual/commands',
+      '/docs/embedded-manual/crabi',
     ]);
   });
 
-  it('should list every beginner guide below the beginner route', async () => {
+  it('should open the first beginner guide directly below the beginner route', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/docs/beginner', DocsLevel);
+    const content = TestBed.inject(ContentService);
+    await content.loaded;
+    vi.spyOn(content, 'loadDocMarkdown').mockImplementation(async (_levelId, doc) => doc.intro);
+    await harness.navigateByUrl('/docs/beginner', DocDetail);
     await harness.fixture.whenStable();
     const compiled = harness.fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('.docs-guide-card').length).toBe(5);
-    expect(compiled.querySelectorAll('.doc-article').length).toBe(0);
-    expect(compiled.querySelector('.docs-guide-card[href="/docs/beginner/language"]')).toBeTruthy();
-    expect(compiled.querySelector('.docs-guide-card[href="/docs/beginner/functions"]')).toBeTruthy();
-    expect(compiled.querySelector('.docs-guide-card[href="/docs/beginner/tooling"]')).toBeTruthy();
-    expect(compiled.querySelector('.docs-guide-card[href="/docs/beginner/testing"]')).toBeTruthy();
-    expect(compiled.querySelector('.docs-guide-card[href="/docs/beginner/errors"]')).toBeTruthy();
+    expect(compiled.querySelector('h1')?.textContent).toBe('语言指南');
+    expect(compiled.querySelectorAll('.doc-article').length).toBe(1);
+    expect(compiled.querySelectorAll('.doc-sidebar nav a').length).toBe(5);
+    expect(compiled.querySelector('.doc-sidebar a.active')?.getAttribute('href')).toBe('/docs/beginner/language');
+    expect(compiled.querySelector('.doc-sidebar a[href="/docs/beginner/functions"]')).toBeTruthy();
+    expect(compiled.querySelector('.doc-sidebar a[href="/docs/beginner/tooling"]')).toBeTruthy();
+    expect(compiled.querySelector('.doc-sidebar a[href="/docs/beginner/testing"]')).toBeTruthy();
+    expect(compiled.querySelector('.doc-sidebar a[href="/docs/beginner/errors"]')).toBeTruthy();
+    expect(compiled.querySelectorAll('.docs-guide-card').length).toBe(0);
   });
 
   it('should load shared topics from independent nested routes', async () => {
@@ -200,28 +216,33 @@ describe('DocsCenter', () => {
     expect(compiled.querySelector('.guide-pagination a')).toBeTruthy();
   });
 
-  it('should present every manual as a docs directory', async () => {
+  it('should open the first document directly for every manual route', async () => {
     const harness = await RouterTestingHarness.create();
+    const content = TestBed.inject(ContentService);
+    await content.loaded;
+    vi.spyOn(content, 'loadDocMarkdown').mockImplementation(async (_levelId, doc) => doc.intro);
     const manuals = [
-      ['standard-library', '标准库', 'REFERENCE MANUAL', 6, 'containers'],
-      ['version-guide', '版本指南', 'REFERENCE MANUAL', 5, 'attributes'],
-      ['vy-manual', 'VY 手册', 'REFERENCE MANUAL', 4, 'commands'],
-      ['language-manual', '语言手册', 'REFERENCE MANUAL', 5, 'first-program'],
-      ['vyc-manual', 'VYC 手册', 'REFERENCE MANUAL', 3, 'commands'],
-      ['error-index', '编译错误索引表', 'REFERENCE MANUAL', 6, 'check'],
-      ['cli-manual', '命令行手册', 'APPLICATION GUIDE', 6, 'commands'],
-      ['embedded-manual', '嵌入式手册', 'APPLICATION GUIDE', 6, 'crabi'],
+      ['standard-library', '标准库', '常用容器', '参考手册', 6, 'containers'],
+      ['version-guide', '版本指南', '封闭的属性空间', '参考手册', 5, 'attributes'],
+      ['vy-manual', 'VY 手册', '当前命令速查', '参考手册', 4, 'commands'],
+      ['language-manual', '语言手册', '第一个程序', '参考手册', 5, 'first-program'],
+      ['vyc-manual', 'VYC 手册', '当前命令速查', '参考手册', 3, 'commands'],
+      ['error-index', '编译错误索引表', '运行静态检查', '参考手册', 6, 'check'],
+      ['cli-manual', '命令行手册', '当前命令速查', '应用指南', 6, 'commands'],
+      ['embedded-manual', '嵌入式手册', 'crABI', '应用指南', 6, 'crabi'],
     ] as const;
-    for (const [id, title, category, count, firstDocument] of manuals) {
-      await harness.navigateByUrl(`/docs/${id}`, DocsLevel);
+    for (const [id, title, firstTitle, category, count, firstDocument] of manuals) {
+      await harness.navigateByUrl(`/docs/${id}`, DocDetail);
       await harness.fixture.whenStable();
       const compiled = harness.fixture.nativeElement as HTMLElement;
-      expect(compiled.querySelector('h1')?.textContent).toBe(`${title}目录`);
-      expect(compiled.querySelector('.eyebrow')?.textContent).toBe(category);
-      expect(compiled.querySelectorAll('.docs-guide-card').length).toBe(count);
-      expect(compiled.querySelector('.docs-guide-card')?.getAttribute('href')).toBe(`/docs/${id}/${firstDocument}`);
-      expect(compiled.querySelector('.docs-level-switch')).toBeNull();
-      expect(compiled.querySelector('.doc-article')).toBeNull();
+      expect(compiled.querySelector('h1')?.textContent).toBe(firstTitle);
+      expect(compiled.querySelector('.doc-breadcrumb')?.textContent).toContain(`文档中心/${title}/${firstTitle}`);
+      expect(compiled.querySelector('.sidebar-title')?.textContent).toBe(`${title}目录`);
+      expect(compiled.querySelectorAll('.doc-sidebar nav a').length).toBe(count);
+      expect(compiled.querySelector('.doc-sidebar a.active')?.getAttribute('href')).toBe(`/docs/${id}/${firstDocument}`);
+      expect(compiled.querySelector('.article-label')?.textContent).toContain(category);
+      expect(compiled.querySelector('.doc-article')).toBeTruthy();
+      expect(compiled.querySelector('.docs-guide-card')).toBeNull();
     }
   });
 
@@ -244,7 +265,7 @@ describe('DocsCenter', () => {
     expect(loadMarkdown).toHaveBeenCalledWith('content/docs/standard-library/containers.md');
     expect(compiled.querySelector('.article-label')?.textContent).toContain('参考手册');
     expect(compiled.querySelector('.guide-pagination .next')?.textContent).toContain('使用 Vec');
-    expect(compiled.querySelector('.article-footer a')?.getAttribute('href')).toBe('/docs/standard-library');
+    expect(compiled.querySelector('.article-footer a')?.getAttribute('href')).toBe('/docs');
   });
 });
 

@@ -12,7 +12,7 @@
     } @else {
       <main class="docs-level-grid" aria-label="选择学习难度">
         @for (level of levels(); track level.id) {
-          <a class="docs-level-card docs-level-{{ level.id }}" [routerLink]="['/docs', level.id]">
+          <a class="docs-level-card docs-level-{{ level.id }}" [routerLink]="['/docs', level.id, level.docs[0].id]">
             <div class="docs-level-card-top"><span>{{ level.eyebrow }}</span><i>0{{ $index + 1 }}</i></div>
             <div class="docs-level-card-title"><span>{{ level.name }}</span><h2>{{ level.title }}</h2></div>
             <p class="docs-level-card-description">{{ level.description }}</p>

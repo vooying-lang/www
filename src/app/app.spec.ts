@@ -1,3 +1,4 @@
+import { APP_BASE_HREF } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -320,6 +321,23 @@ describe('ExamplesCenter', () => {
     fixture.detectChanges();
     expect(compiled.querySelectorAll('.example-card').length).toBe(1);
     expect(compiled.querySelector('.example-card h2')?.textContent).toContain('数据并行');
+  });
+});
+
+describe('ContentService', () => {
+  it('should prefix content requests with the deployment base href', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({}),
+      text: async () => '# 语言指南',
+    } as Response);
+    TestBed.configureTestingModule({ providers: [{ provide: APP_BASE_HREF, useValue: '/www/' }] });
+    const content = TestBed.inject(ContentService);
+    await content.loaded;
+    await content.loadMarkdown('content/docs/beginner/language.md');
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/www/content/site-content.json', { cache: 'no-store' });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, '/www/content/docs/beginner/language.md', { cache: 'no-store' });
   });
 });
 

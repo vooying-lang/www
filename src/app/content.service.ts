@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { APP_BASE_HREF } from '@angular/common';
+import { Injectable, inject, signal } from '@angular/core';
 import { DEFAULT_PAGE_CONTENTS, DEFAULT_SITE_CONTENT, SiteContent } from './site-content';
 import { DocSection } from './content';
 
@@ -7,6 +8,7 @@ export class ContentService {
   readonly content = signal<SiteContent>(structuredClone(DEFAULT_SITE_CONTENT));
   readonly ready = signal(false);
   readonly loaded: Promise<void>;
+  private readonly baseHref = inject(APP_BASE_HREF, { optional: true }) ?? '/';
 
   constructor() {
     this.loaded = this.load();
@@ -14,7 +16,7 @@ export class ContentService {
 
   async load(): Promise<void> {
     try {
-      const response = await fetch('/content/site-content.json', { cache: 'no-store' });
+      const response = await fetch(this.contentUrl('content/site-content.json'), { cache: 'no-store' });
       if (response.ok) {
         const value = await response.json() as SiteContent;
         this.content.set(this.normalize(value));
@@ -27,7 +29,7 @@ export class ContentService {
   }
 
   async loadMarkdown(path: string): Promise<string> {
-    const response = await fetch(`/${path}`, { cache: 'no-store' });
+    const response = await fetch(this.contentUrl(path), { cache: 'no-store' });
     if (!response.ok) throw new Error(`Markdown not found: ${path}`);
     return response.text();
   }
@@ -35,6 +37,11 @@ export class ContentService {
   async loadDocMarkdown(levelId: string, doc: DocSection): Promise<string> {
     if (doc.body !== undefined) return doc.body;
     return this.loadMarkdown(`content/docs/${levelId}/${doc.id}.md`);
+  }
+
+  private contentUrl(path: string): string {
+    const base = this.baseHref.endsWith('/') ? this.baseHref : `${this.baseHref}/`;
+    return `${base}${path.replace(/^\/+/, '')}`;
   }
 
   private normalize(value: SiteContent): SiteContent {

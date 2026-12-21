@@ -1,4 +1,4 @@
-import { APP_BASE_HREF } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -151,9 +151,13 @@ describe('DocsCenter', () => {
   it('should present three independent learning paths', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/docs', DocsCenter);
+    await TestBed.inject(ContentService).loaded;
     await harness.fixture.whenStable();
     const compiled = harness.fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('.docs-level-grid > .docs-level-card').length).toBe(3);
+    await vi.waitFor(() => {
+      harness.fixture.detectChanges();
+      expect(compiled.querySelectorAll('.docs-level-grid > .docs-level-card').length).toBe(3);
+    });
     expect(compiled.querySelectorAll('.doc-article').length).toBe(0);
     expect(compiled.querySelector('.docs-level-card[href="/docs/beginner/language"]')).toBeTruthy();
     expect(compiled.querySelector('.docs-level-card[href="/docs/intermediate/language"]')).toBeTruthy();
@@ -331,13 +335,13 @@ describe('ContentService', () => {
       json: async () => ({}),
       text: async () => '# 语言指南',
     } as Response);
-    TestBed.configureTestingModule({ providers: [{ provide: APP_BASE_HREF, useValue: '/www/' }] });
+    TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: { baseURI: 'https://example.com/www/' } }] });
     const content = TestBed.inject(ContentService);
     await content.loaded;
     await content.loadMarkdown('content/docs/beginner/language.md');
 
-    expect(fetchMock).toHaveBeenNthCalledWith(1, '/www/content/site-content.json', { cache: 'no-store' });
-    expect(fetchMock).toHaveBeenNthCalledWith(2, '/www/content/docs/beginner/language.md', { cache: 'no-store' });
+    expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://example.com/www/content/site-content.json', { cache: 'no-store' });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, 'https://example.com/www/content/docs/beginner/language.md', { cache: 'no-store' });
   });
 });
 

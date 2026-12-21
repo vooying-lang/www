@@ -1,4 +1,4 @@
-import { APP_BASE_HREF } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import { DEFAULT_PAGE_CONTENTS, DEFAULT_SITE_CONTENT, SiteContent } from './site-content';
 import { DocSection } from './content';
@@ -8,7 +8,7 @@ export class ContentService {
   readonly content = signal<SiteContent>(structuredClone(DEFAULT_SITE_CONTENT));
   readonly ready = signal(false);
   readonly loaded: Promise<void>;
-  private readonly baseHref = inject(APP_BASE_HREF, { optional: true }) ?? '/';
+  private readonly document = inject(DOCUMENT);
 
   constructor() {
     this.loaded = this.load();
@@ -40,8 +40,7 @@ export class ContentService {
   }
 
   private contentUrl(path: string): string {
-    const base = this.baseHref.endsWith('/') ? this.baseHref : `${this.baseHref}/`;
-    return `${base}${path.replace(/^\/+/, '')}`;
+    return new URL(path.replace(/^\/+/, ''), this.document.baseURI).toString();
   }
 
   private normalize(value: SiteContent): SiteContent {

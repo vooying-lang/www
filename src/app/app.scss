@@ -1,4 +1,4 @@
-:host { display: block; overflow: clip; }
+app-root { display: block; overflow: clip; }
 .site-shell { position: relative; isolation: isolate; background: radial-gradient(ellipse at 50% -10%, rgba(50,70,150,.08), transparent 45%); }
 .section-pad { width: min(calc(100% - 80px), 1320px); margin-inline: auto; }
 .page-section { position: relative; padding-top: 135px; padding-bottom: 135px; }

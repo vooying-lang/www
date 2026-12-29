@@ -53,74 +53,13 @@
     <section class="home-gateway section-pad page-section" aria-labelledby="gateway-title">
       <div class="section-heading compact-heading"><div><p class="eyebrow">EXPLORE vooying-lang</p><h2 id="gateway-title">选择一个方向，<span>开始深入。</span></h2></div><p class="section-intro">每个主题都有独立页面。无需滚动整张首页，直接前往你关心的内容。</p></div>
       <div class="gateway-grid">
-        <a routerLink="/features"><span>01</span><h3>语言特性</h3><p>类型、并发、编译期计算与代数效应</p><i>↗</i></a>
+        <a routerLink="/features"><span>01</span><h3>语言特性</h3><p>21 个主题域：多值返回、精化证明、契约与效应</p><i>↗</i></a>
         <a routerLink="/lab"><span>02</span><h3>语言实验室</h3><p>切换并探索真实 vylang 代码示例</p><i>↗</i></a>
         <a routerLink="/memory"><span>03</span><h3>内存管理</h3><p>一种安全模型，三种内存策略</p><i>↗</i></a>
         <a routerLink="/compiler"><span>04</span><h3>编译器</h3><p>从源码到原生 ELF 的完整路径</p><i>↗</i></a>
         <a routerLink="/tooling"><span>05</span><h3>工具链</h3><p>脚本、检查、构建与快速开始</p><i>↗</i></a>
         <a routerLink="/docs"><span>06</span><h3>文档中心</h3><p>可搜索、可持续扩展的技术知识库</p><i>↗</i></a>
         <a routerLink="/examples"><span>07</span><h3>示例库</h3><p>按分类查找完整示例与运行方式</p><i>↗</i></a>
-      </div>
-    </section>
-  }
-  @if (page() === 'features') {
-    <section class="features section-pad page-section" id="features" aria-labelledby="features-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">01 / THE VYLANG PHILOSOPHY</p><h2 id="features-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2></div>
-        <div class="heading-aside"><span class="aside-line"></span><p>{{ pageContent()?.subtitle }}</p><small>DESIGNED AS ONE COHERENT SYSTEM</small></div>
-      </div>
-
-      <div class="bento-grid">
-        <article class="feature-card safety-card">
-          <div class="card-top"><span class="feature-number">01</span><span class="feature-tag cyan">SAFETY BY DEFAULT</span></div>
-          <div class="feature-copy"><h3>安全，是语言的底色。</h3><p>所有权、借用检查与生命周期推断共同工作。非空引用、移动语义与编译期逃逸分析，让整类错误在程序启动前消失。</p></div>
-          <div class="safety-diagram" aria-hidden="true">
-            <div class="security-core"><svg viewBox="0 0 80 90"><path d="M40 4 73 17v26c0 22-14 36-33 44C21 79 7 65 7 43V17z" /><path d="m23 43 11 11 23-25" /></svg><span>VERIFIED</span></div>
-            <div class="security-node node-a"><i></i>OWNERSHIP</div><div class="security-node node-b"><i></i>BORROWCK</div><div class="security-node node-c"><i></i>NON-NULL</div>
-            <svg class="security-lines" viewBox="0 0 400 180"><path d="M200 90 62 35M200 90 342 42M200 90 310 157" /></svg>
-          </div>
-          <div class="card-tags"><span>Ownership</span><span>Option&lt;T&gt;</span><span>Result</span><span>Arena</span></div>
-        </article>
-
-        <article class="feature-card native-card">
-          <div class="card-top"><span class="feature-number">02</span><span class="feature-tag violet">NATIVE BY NATURE</span></div>
-          <h3>没有中间层，<br />只有直达机器的路径。</h3><p>从源码分析到机器码，从寄存器分配到 ELF，全链路自主掌控。语言设计与代码生成不再被外部后端的历史妥协束缚。</p>
-          <div class="binary-visual" aria-hidden="true"><div>01100101<br />11010010<br />00101101<br />10110001</div><span>→</span><strong>ELF</strong></div>
-          <div class="native-footer"><span><i></i> X86-64 / LINUX</span><b>READY</b></div>
-        </article>
-
-        <article class="feature-card concurrency-feature">
-          <div class="card-top"><span class="feature-number">03</span><span class="feature-tag pink">STRUCTURED CONCURRENCY</span></div>
-          <h3>并发复杂，表达不复杂。</h3><p>无栈协程统一异步模型，spawn 与 .await 清晰可见。通道、Actor、select、scope 和 pfor，覆盖从任务并行到数据并行的表达。</p>
-          <div class="mini-scheduler" aria-hidden="true"><span>spawn</span><i></i><div><b>T1</b><b>T2</b><b>T3</b></div><i></i><span>await</span></div>
-          <a routerLink="/concurrency" class="card-link">探索并发模型 <span>↗</span></a>
-        </article>
-
-        <article class="feature-card comptime-card">
-          <div class="card-top"><span class="feature-number">04</span><span class="feature-tag blue">COMPTIME</span></div>
-          <h3>编译时，也是运行时。</h3><p>同一个解释器执行脚本与编译期代码。常量泛型、反射和 comptime 让计算提前发生，把零成本抽象变成日常。</p>
-          <div class="compile-equation" aria-hidden="true"><span>comptime</span><b>fib(10)</b><i>=</i><strong>55</strong><small>0 RUNTIME COST</small></div>
-        </article>
-
-        <article class="feature-card types-feature">
-          <div class="card-top"><span class="feature-number">05</span><span class="feature-tag cyan">PRECISE TYPES</span></div>
-          <h3>每一种意图，都有精确形状。</h3><p>从 8 位到 256 位标量，从泛型到 dyn Trait，从枚举到效应行。类型不仅描述数据，也描述能力、边界和契约。</p>
-          <div class="type-orbits" aria-hidden="true"><span>i8</span><span>u256</span><span>f128</span><span>Vec&lt;T&gt;</span><span>dyn Trait</span><span>effect E</span></div>
-        </article>
-
-        <article class="feature-card effects-card">
-          <div class="card-top"><span class="feature-number">06</span><span class="feature-tag violet">ALGEBRAIC EFFECTS</span></div>
-          <h3>副作用，也可以清晰组合。</h3><p>Effect row 让函数能力成为接口的一部分；词法 handler 与一次性续延，让控制流拥有新的表达维度。</p>
-          <div class="effect-flow" aria-hidden="true"><span>perform</span><i>⇢</i><span>handler</span><i>⇢</i><span>resume</span></div>
-          <small class="preview-label">LANGUAGE VERSION PREVIEW</small>
-        </article>
-
-        <article class="feature-card syntax-card">
-          <div class="card-top"><span class="feature-number">07</span><span class="feature-tag blue">EXPERIMENTAL DRAFT</span></div>
-          <h3>同一语义，多种书写风格。</h3><p>探索由项目配置选择关键字、类型名、分隔符与布局形式。标准语法始终可用，配置只影响当前包，所有差异在编译期消除，运行时不增加额外开销。</p>
-          <div class="syntax-highlights" aria-label="候选能力"><span>别名</span><span>声明形式</span><span>三段式 for</span><span>可选分号</span><span>缩进块</span></div>
-          <a routerLink="/docs/advanced/syntax-style" class="card-link syntax-card-link">阅读实验设计草案 <span>↗</span></a>
-        </article>
       </div>
     </section>
   }

@@ -32,7 +32,7 @@ export class CodeBlock {
   private copyTimer?: ReturnType<typeof setTimeout>;
 
   protected tokenize(line: string): Token[] {
-    const pattern = /(\/\/.*$|"(?:\\.|[^"\\])*"|\b(?:fn|let|mut|if|else|match|spawn|as|return|for|in|pfor|reduce|reduce_det|comptime|struct|enum|trait|impl|async|move|const|static|type|use|mod|pub|loop|while|break|continue|effect|handler|with|perform|resume|Some|None|Ok|Err)\b|\b(?:i8|i16|i32|i64|i128|i256|u8|u16|u32|u64|u128|u256|usize|isize|f16|f32|f64|f128|bool|char|str|String)\b|\b\d+(?:\.\d+)?(?:ms|s|u8|u16|u32|u64|i8|i16|i32|i64|usize|f16|f32|f64)?\b)/g;
+    const pattern = /(\/\/.*$|"(?:\\.|[^"\\])*"|\b(?:fn|let|mut|if|else|match|spawn|as|return|for|in|pfor|reduce|reduce_det|comptime|struct|enum|trait|impl|refine|forward|contract|domain|macro|trusted|async|move|const|static|type|use|mod|pub|priv|loop|while|break|continue|effect|handler|with|where|borrow|owned|self|Self|perform|resume|repeat|consume|exactly_once|inline|direct|no_alloc|Some|None|Ok|Err)\b|\b(?:i1|i2|i4|i8|i16|i32|i64|i128|i256|u1|u2|u4|u8|u16|u32|u64|u128|u256|usize|isize|f8|f16|bf16|f32|f64|f128|f64x4|mask64x4|bool|char|str|String|Option|Result|Box|Vec)\b|\b\d+(?:\.\d+)?(?:ms|s|u8|u16|u32|u64|i8|i16|i32|i64|usize|f16|f32|f64)?\b)/g;
     const tokens: Token[] = [];
     let cursor = 0;
     for (const match of line.matchAll(pattern)) {

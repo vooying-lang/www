@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { LandingPage } from './landing';
+import { FeaturesPage } from './features';
 import { DocsCenter } from './docs-center';
 import { DocsLevel } from './docs-level';
 import { DocDetail } from './doc-detail';
@@ -116,12 +117,53 @@ describe('LandingPage', () => {
     expect(compiled.querySelector('.faq-item.open')?.textContent).toContain('不依赖');
   });
 
-  it('should link the syntax experiment to its detailed guide', async () => {
-    const fixture = await render('features');
+});
+
+describe('FeaturesPage', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [FeaturesPage], providers: [provideRouter([])] }).compileComponents();
+  });
+
+  async function renderFeatures() {
+    const fixture = TestBed.createComponent(FeaturesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('should present pillars, six spotlights, all 21 domains and 16 advantages', async () => {
+    const fixture = await renderFeatures();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.syntax-card h3')?.textContent).toContain('同一语义');
-    expect(compiled.querySelector('.syntax-card a')?.getAttribute('href')).toBe('/docs/advanced/syntax-style');
-    expect(compiled.querySelector('.page-markdown')?.textContent ?? '').not.toContain('配置模型');
+    expect(compiled.querySelectorAll('.fp-pillar').length).toBe(5);
+    expect(compiled.querySelectorAll('.fp-spotlight-tabs [role="tab"]').length).toBe(6);
+    expect(compiled.querySelectorAll('.fp-domain-card').length).toBe(21);
+    expect(compiled.querySelectorAll('.fp-adv-card').length).toBe(16);
+    expect(compiled.querySelector('a[href="/docs/advanced/syntax-style"]')).toBeTruthy();
+    expect(compiled.textContent).not.toContain('Polonius');
+  });
+
+  it('should switch spotlight tabs and filter or expand feature domains', async () => {
+    const fixture = await renderFeatures();
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelectorAll<HTMLButtonElement>('.fp-spotlight-tabs [role="tab"]')[2].click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.fp-spotlight-detail h3')?.textContent).toContain('行为、使用、性能与错误');
+
+    button(compiled, '契约与验证').click();
+    fixture.detectChanges();
+    expect(compiled.querySelectorAll('.fp-domain-card').length).toBe(3);
+
+    const input = compiled.querySelector('input[type="search"]') as HTMLInputElement;
+    input.value = 'exactly_once';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(compiled.querySelectorAll('.fp-domain-card').length).toBe(1);
+    expect(compiled.querySelector('.fp-domain-card h3')?.textContent).toContain('契约体系');
+
+    button(compiled, '展开全部 4 项').click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.fp-domain-card.expanded .fp-code-window')).toBeTruthy();
+    expect(compiled.querySelector('.fp-domain-card.expanded')?.textContent).toContain('重入核算');
   });
 });
 

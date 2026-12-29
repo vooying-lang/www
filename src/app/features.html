@@ -1,0 +1,290 @@
+<div class="features-page">
+  <div class="fp-aurora fp-aurora-a" aria-hidden="true"></div>
+  <div class="fp-aurora fp-aurora-b" aria-hidden="true"></div>
+
+  <section class="fp-hero section-pad" aria-labelledby="fp-hero-title">
+    <div class="fp-hero-grid-bg" aria-hidden="true"></div>
+    <div class="fp-hero-layout">
+      <div class="fp-hero-copy">
+        <div class="fp-kicker-row">
+          <span class="fp-kicker"><i></i> VYLANG · LANGUAGE PANORAMA</span>
+          <span class="fp-blueprint-badge">设计方案全景</span>
+        </div>
+        <h1 id="fp-hero-title">一门语言，<br /><span>完整的系统世界。</span></h1>
+        <p class="fp-hero-en">SAFE BY DEFAULT · ZERO OVERHEAD · PROVABLE BY DESIGN</p>
+        <p class="fp-hero-desc">vylang 是一门<strong>安全、系统级、零第三方依赖、可自举</strong>的编程语言。从一等多值返回与四轴契约，到三档内存、声明式执行器与内建学科计算——21 个主题域，构成同一个自洽整体。</p>
+        <div class="fp-hero-actions">
+          <button type="button" class="fp-btn fp-btn-primary" (click)="scrollToDomains()"><span>探索 21 个主题域</span><b>↓</b></button>
+          <a class="fp-btn fp-btn-ghost" routerLink="/lab"><span>进入代码实验室</span><b>↗</b></a>
+          <a class="fp-doc-link" routerLink="/docs">官方语法文档 <span>→</span></a>
+        </div>
+        <p class="fp-design-note"><span>NOTE</span> 本页从设计方案出发呈现语言全景；代码示例为设计形态示意，细节以官方语法文档为准。</p>
+      </div>
+
+      <div class="fp-constellation" aria-label="核心能力星图，点击节点可跳转对应招牌能力">
+        <div class="fp-orbit-glow" aria-hidden="true"></div>
+        <div class="fp-orbit-ring ring-1" aria-hidden="true"></div>
+        <div class="fp-orbit-ring ring-2" aria-hidden="true"></div>
+        <div class="fp-orbit-ring ring-3" aria-hidden="true"></div>
+        <svg class="fp-orbit-spokes" viewBox="0 0 500 500" aria-hidden="true">
+          <path d="M250 250 250 52M250 250 424 149M250 250 424 351M250 250 250 448M250 250 76 351M250 250 76 149" />
+        </svg>
+        <div class="fp-core-emblem">
+          <span class="fp-core-brackets">&#123;</span>
+          <strong>vy</strong>
+          <span class="fp-core-brackets">&#125;</span>
+          <small>COHERENT CORE</small>
+        </div>
+        @for (item of spotlights; track item.domainIndex) {
+          <button
+            type="button"
+            class="fp-orbit-node"
+            [class]="'node-' + $index"
+            (click)="jumpToSpotlight($index)"
+          >
+            <span class="fp-node-dot"></span>
+            <span class="fp-node-num">0{{ $index + 1 }}</span>
+            <strong>{{ spotlightLabels[$index] }}</strong>
+          </button>
+        }
+        <div class="fp-float-chip chip-a" aria-hidden="true"><span>DEPS</span><strong>0</strong><small>第三方依赖</small></div>
+        <div class="fp-float-chip chip-b" aria-hidden="true"><span>GC MODES</span><strong>03</strong><small>auto · explicit · off</small></div>
+      </div>
+    </div>
+
+    <div class="fp-hero-metrics">
+      <div><span>01 / DOMAINS</span><strong>21</strong><p>完整语言主题域</p></div>
+      <div><span>02 / PILLARS</span><strong>05</strong><p>核心定位与主张</p></div>
+      <div><span>03 / SIGNATURES</span><strong>06</strong><p>招牌能力交互拆解</p></div>
+      <div><span>04 / ADVANTAGES</span><strong>16</strong><p>差异化优势矩阵</p></div>
+    </div>
+  </section>
+
+  <div class="fp-ticker" aria-hidden="true">
+    <div class="fp-ticker-track">
+      <span>MULTI-VALUE RETURN</span><i>✦</i><span>REFINEMENT TYPES</span><i>✦</i><span>CONTRACTS</span><i>✦</i><span>EFFECT ROWS</span><i>✦</i><span>3 GC MODES</span><i>✦</i><span>PARAMETER PACKS</span><i>✦</i><span>DECLARATIVE EXECUTORS</span><i>✦</i><span>SIMD &amp; GPU</span><i>✦</i>
+      <span>MULTI-VALUE RETURN</span><i>✦</i><span>REFINEMENT TYPES</span><i>✦</i><span>CONTRACTS</span><i>✦</i><span>EFFECT ROWS</span><i>✦</i><span>3 GC MODES</span><i>✦</i><span>PARAMETER PACKS</span><i>✦</i><span>DECLARATIVE EXECUTORS</span><i>✦</i><span>SIMD &amp; GPU</span><i>✦</i>
+    </div>
+  </div>
+
+  <section class="fp-section section-pad" id="features-pillars" aria-labelledby="fp-pillars-title">
+    <div class="fp-section-head">
+      <div><p class="fp-eyebrow">01 / CORE PHILOSOPHY</p><h2 id="fp-pillars-title">安全与性能之上，<br /><span>建立完整信任。</span></h2></div>
+      <p class="fp-section-intro">五个相互支撑的核心主张，定义了 vylang 的技术底色与工程审美。</p>
+    </div>
+
+    <div class="fp-pillars-grid">
+      @for (pillar of pillars; track pillar.title) {
+        <article class="fp-pillar" [class.fp-pillar-half]="pillar.span === 'half'" [attr.data-accent]="pillar.accent">
+          <div class="fp-pillar-top">
+            <div class="fp-pillar-icon" aria-hidden="true">
+              @switch (pillar.icon) {
+                @case ('shield') {<svg viewBox="0 0 32 32"><path d="M16 3 27 7.5v8.5c0 7-4.6 11.3-11 13.5C9.6 27.3 5 23 5 16V7.5z"/><path d="m10.5 16 3.5 3.5 7.5-8"/></svg>}
+                @case ('bolt') {<svg viewBox="0 0 32 32"><path d="M18.5 3 7 18h8l-1.5 11L25 14h-8z"/></svg>}
+                @case ('stack') {<svg viewBox="0 0 32 32"><path d="m16 4 12 6-12 6L4 10z"/><path d="m4 16 12 6 12-6M4 22l12 6 12-6"/></svg>}
+                @case ('certificate') {<svg viewBox="0 0 32 32"><circle cx="16" cy="13" r="9"/><path d="m10 20-2 9 8-4 8 4-2-9M12 13l3 3 5-6"/></svg>}
+                @default {<svg viewBox="0 0 32 32"><path d="M16 3v8M16 21v8M3 16h8M21 16h8M7 7l5 5M20 20l5 5M25 7l-5 5M12 20l-5 5"/><circle cx="16" cy="16" r="4"/></svg>}
+              }
+            </div>
+            <span class="fp-pillar-en">{{ pillar.en }}</span>
+          </div>
+          <h3>{{ pillar.title }}</h3>
+          <p>{{ pillar.description }}</p>
+          <div class="fp-pillar-tags">@for (kw of pillar.keywords; track kw) {<span>{{ kw }}</span>}</div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="fp-spotlight-band" id="features-spotlight" aria-labelledby="fp-spotlight-heading">
+    <div class="section-pad">
+      <div class="fp-section-head">
+        <div><p class="fp-eyebrow">02 / SIGNATURE CAPABILITIES</p><h2 id="fp-spotlight-heading">招牌能力，<br /><span>逐一拆解。</span></h2></div>
+        <p class="fp-section-intro">选择一项招牌能力，查看它的设计意图、关键机制与语法形态。</p>
+      </div>
+
+      <div class="fp-spotlight-shell">
+        <div class="fp-spotlight-tabs" role="tablist" aria-label="招牌特性">
+          @for (item of spotlights; track item.domainIndex) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="spotlightIndex() === $index"
+              [class.active]="spotlightIndex() === $index"
+              (click)="selectSpotlight($index)"
+            >
+              <span class="fp-tab-num">0{{ $index + 1 }}</span>
+              <div><strong>{{ spotlightLabels[$index] }}</strong><small>{{ item.kicker.split(' / ')[1] }}</small></div>
+              <i>→</i>
+            </button>
+          }
+        </div>
+
+        <div class="fp-spotlight-detail" role="tabpanel" [attr.data-accent]="spotlight().accent">
+          <div class="fp-spotlight-info">
+            <p class="fp-detail-kicker">{{ spotlight().kicker }}</p>
+            <h3>{{ spotlight().title }}</h3>
+            <p class="fp-detail-desc" [innerHTML]="inlineMarkup(spotlight().description)"></p>
+            <div class="fp-highlight-chips">
+              @for (chip of spotlight().highlights; track chip) {<span [innerHTML]="inlineMarkup(chip)"></span>}
+            </div>
+            <button type="button" class="fp-domain-jump" (click)="showDomain(spotlight().domainIndex)">
+              <span>查看完整主题域：{{ domainTitle(spotlight().domainIndex) }}</span><b>↗</b>
+            </button>
+          </div>
+          <div class="fp-code-window">
+            <div class="fp-code-bar">
+              <span class="fp-window-dots"><i></i><i></i><i></i></span>
+              <strong>{{ spotlight().file }}</strong>
+              <small>DESIGN SYNTAX</small>
+            </div>
+            <app-code-block [code]="spotlight().code" [filename]="spotlight().file" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fp-section section-pad" id="features-domains" aria-labelledby="fp-domains-title">
+    <div class="fp-section-head">
+      <div><p class="fp-eyebrow">03 / COMPLETE LANDSCAPE</p><h2 id="fp-domains-title">21 个主题域，<br /><span>一张全景图。</span></h2></div>
+      <p class="fp-section-intro">按方向筛选或直接搜索类型、关键字与语法形态。展开任意卡片，查看完整能力清单与示例。</p>
+    </div>
+
+    <div class="fp-explorer-bar">
+      <div class="fp-search-row">
+        <label class="fp-search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input type="search" [value]="query()" (input)="onSearch($event)" placeholder="搜索特性、类型或语法，如 where、pfor、trait、contract…" aria-label="搜索语言特性" />
+          @if (query()) {<button type="button" (click)="query.set('')" aria-label="清空搜索">×</button>}
+        </label>
+        <div class="fp-explorer-meta">
+          <span>显示 <strong>{{ filteredDomains().length }}</strong> / 21</span>
+          <button type="button" class="fp-expand-all" (click)="toggleAllFiltered()">{{ allFilteredExpanded() ? '全部收起' : '全部展开' }}</button>
+        </div>
+      </div>
+      <div class="fp-category-pills" role="group" aria-label="按主题分类筛选">
+        @for (category of categories; track category.id) {
+          <button
+            type="button"
+            [class.active]="activeCategory() === category.id"
+            [attr.aria-pressed]="activeCategory() === category.id"
+            (click)="setCategory(category.id)"
+          >
+            <span>{{ category.label }}</span><b>{{ countFor(category.id) }}</b>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (filteredDomains().length) {
+      <div class="fp-domain-grid">
+        @for (domain of filteredDomains(); track domain.id) {
+          <article
+            class="fp-domain-card"
+            [id]="'domain-' + domain.id"
+            [class.expanded]="isExpanded(domain.id)"
+            [class.is-focused]="focusedDomainId() === domain.id"
+            [attr.data-accent]="domain.accent"
+          >
+            <div class="fp-domain-top">
+              <span class="fp-domain-index">{{ padIndex(domain.index) }}</span>
+              <span class="fp-domain-cat">{{ categoryLabel(domain.category) }}</span>
+              <span class="fp-domain-en">{{ domain.en }}</span>
+            </div>
+            <h3>{{ domain.title }}</h3>
+            <p class="fp-domain-lead">{{ domain.lead }}</p>
+
+            <ul class="fp-domain-points">
+              @for (point of visiblePoints(domain.id, domain.points); track $index) {
+                <li [innerHTML]="inlineMarkup(point)"></li>
+              }
+            </ul>
+
+            @if (!isExpanded(domain.id)) {
+              <div class="fp-domain-tags">@for (tag of domain.tags; track tag) {<span>{{ tag }}</span>}</div>
+            }
+
+            @if (isExpanded(domain.id)) {
+              <div class="fp-domain-expanded-body" [id]="'detail-' + domain.id">
+                @if (domain.flow) {
+                  <div class="fp-domain-flow">
+                    @for (step of domain.flow; track step; let last = $last) {
+                      <div><span>0{{ $index + 1 }}</span><strong>{{ step }}</strong></div>
+                      @if (!last) {<i aria-hidden="true">→</i>}
+                    }
+                  </div>
+                }
+                @if (domain.code) {
+                  <div class="fp-code-window fp-domain-code" [class.fp-shell-code]="domain.file?.endsWith('.sh')">
+                    <div class="fp-code-bar">
+                      <span class="fp-window-dots"><i></i><i></i><i></i></span>
+                      <strong>{{ domain.file }}</strong>
+                      <small>{{ domain.file?.endsWith('.sh') ? 'TERMINAL' : 'DESIGN SYNTAX' }}</small>
+                    </div>
+                    <app-code-block [code]="domain.code" [filename]="domain.file ?? 'source.vy'" />
+                  </div>
+                }
+                @if (domain.note) {<p class="fp-domain-note"><span>i</span>{{ domain.note }}</p>}
+              </div>
+            }
+
+            <div class="fp-domain-footer">
+              <button type="button" class="fp-expand-btn" (click)="toggleDomain(domain.id)" [attr.aria-expanded]="isExpanded(domain.id)" [attr.aria-controls]="'detail-' + domain.id">
+                <span>@if (isExpanded(domain.id)) {收起详情} @else {展开全部 {{ domain.points.length }} 项{{ domain.code || domain.flow ? '与示例' : '能力' }}}</span>
+                <i>{{ isExpanded(domain.id) ? '−' : '+' }}</i>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="fp-empty-state">
+        <span class="fp-empty-glyph">∅</span>
+        <h3>没有匹配的主题域</h3>
+        <p>试试搜索 `where`、`async`、`GC` 或其他关键字，或重置筛选条件。</p>
+        <button type="button" class="fp-btn fp-btn-primary" (click)="clearFilters()">重置筛选</button>
+      </div>
+    }
+
+    <div class="fp-deep-links">
+      <a routerLink="/memory"><span>专题页面 / MEMORY</span><strong>深入内存管理三档</strong><i>↗</i></a>
+      <a routerLink="/concurrency"><span>专题页面 / CONCURRENCY</span><strong>探索并发模型与调度</strong><i>↗</i></a>
+      <a routerLink="/docs/advanced/syntax-style"><span>设计草案 / SYNTAX STYLE</span><strong>阅读实验性语法风格</strong><i>↗</i></a>
+    </div>
+  </section>
+
+  <section class="fp-advantages-band" aria-labelledby="fp-advantages-title">
+    <div class="section-pad">
+      <div class="fp-section-head">
+        <div><p class="fp-eyebrow">04 / WHY VYLANG</p><h2 id="fp-advantages-title">16 项核心优势，<br /><span>汇成同一个选择。</span></h2></div>
+        <p class="fp-section-intro">每一项优势都不是孤立特性，而是类型、编译器与运行时协同设计的结果。</p>
+      </div>
+
+      <div class="fp-adv-grid">
+        @for (adv of advantages; track adv.index) {
+          <article class="fp-adv-card" [attr.data-accent]="adv.accent">
+            <div class="fp-adv-top"><span class="fp-adv-num">{{ padIndex(adv.index) }}</span><span class="fp-adv-tag">{{ adv.tag }}</span></div>
+            <h3>{{ adv.title }}</h3>
+            <p>{{ adv.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="fp-final-wrap section-pad" aria-labelledby="fp-final-title">
+    <div class="fp-final-card">
+      <div class="fp-final-grid-bg" aria-hidden="true"></div>
+      <div class="fp-final-rings" aria-hidden="true"><i></i><i></i></div>
+      <p class="fp-eyebrow">START BUILDING THE FUTURE</p>
+      <h2 id="fp-final-title">从一个想法，<br /><span>到可证明的原生产物。</span></h2>
+      <p>更安全的边界，更直接的性能，更清晰的表达。进入文档中心核对当前语法，或在实验室亲手体验代码。</p>
+      <div class="fp-final-actions">
+        <a class="fp-btn fp-btn-primary" routerLink="/docs"><span>阅读官方语法文档</span><b>↗</b></a>
+        <a class="fp-btn fp-btn-ghost" routerLink="/examples"><span>浏览示例库</span><b>→</b></a>
+        <a class="fp-btn fp-btn-ghost" routerLink="/tooling"><span>工具链与快速开始</span><b>→</b></a>
+      </div>
+    </div>
+  </section>
+</div>

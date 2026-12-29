@@ -3,7 +3,7 @@ import { LandingPage } from './landing';
 
 export const routes: Routes = [
   { path: '', component: LandingPage, data: { page: 'home' } },
-  { path: 'features', component: LandingPage, data: { page: 'features' } },
+  { path: 'features', loadComponent: () => import('./features').then((module) => module.FeaturesPage) },
   { path: 'lab', component: LandingPage, data: { page: 'lab' } },
   { path: 'memory', component: LandingPage, data: { page: 'memory' } },
   { path: 'concurrency', component: LandingPage, data: { page: 'concurrency' } },

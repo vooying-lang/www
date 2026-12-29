@@ -30,7 +30,7 @@ export interface SiteContent {
 
 export const DEFAULT_PAGE_CONTENTS: LandingPageContent[] = [
   { id: 'home', name: '首页', title: '系统编程的', accent: '下一种可能。', subtitle: '安全不是附加检查，性能不是事后补偿。vylang 将现代类型、三档内存管理与原生编译管线融为一体，为下一代系统软件提供清晰而强大的表达。', file: 'content/pages/home.md' },
-  { id: 'features', name: '语言特性', title: '一门语言，', accent: '完整的系统世界。', subtitle: '不在安全与性能之间做单选题。vylang 让类型、编译器和运行时协同设计，把复杂性转化为可验证的工程能力。', file: 'content/pages/features.md' },
+  { id: 'features', name: '语言特性', title: '一门语言，', accent: '完整的系统世界。', subtitle: '安全为默认、性能零开销、正确性可证明。21 个主题域完整呈现 vylang 设计方案全景，从一等多值返回与四轴契约到声明式执行器与学科计算。', file: 'content/pages/features.md' },
   { id: 'lab', name: '语言实验室', title: '不止观看，', accent: '亲手探索。', subtitle: '五组真实 vylang 语法切片。切换示例，观察从简洁脚本到原生并发的不同表达。', file: 'content/pages/lab.md' },
   { id: 'memory', name: '内存管理', title: '一种安全模型。', accent: '三种内存策略。', subtitle: '场景不同，回收策略可以不同；安全标准，从不改变。点击档位，查看每种策略的工作方式。', file: 'content/pages/memory.md' },
   { id: 'concurrency', name: '并发模型', title: '百万任务之前，', accent: '先让每一步清晰。', subtitle: '统一的无栈协程模型，让任务启动、挂起、等待与取消都有明确语义。默认推荐消息传递，也为性能敏感场景保留共享内存同步原语。', file: 'content/pages/concurrency.md' },

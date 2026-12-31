@@ -1,14 +1,72 @@
 <div class="examples-page section-pad">
-  <header class="examples-hero"><div><p class="eyebrow">vooying-lang / EXAMPLE LIBRARY</p><h1>示例库</h1><p>从基础语法到并发与编译期计算。每个示例都包含完整代码、输出预览和运行方式。</p></div><a routerLink="/lab" class="lab-entry">进入交互实验室 <span>↗</span></a></header>
-  <div class="examples-toolbar"><label class="examples-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg><input type="search" placeholder="搜索示例或代码…" [value]="query()" (input)="setQuery($event)" aria-label="搜索示例" /></label><div class="example-count"><strong>{{ filtered().length }}</strong><span>/ {{ examples().length }} EXAMPLES</span></div></div>
-  <div class="example-categories">@for (item of categories(); track item) {<button type="button" [class.active]="category() === item" (click)="category.set(item)">{{ item }}</button>}</div>
+  <header class="examples-hero">
+    <div>
+      <p class="eyebrow">vooying-lang / EXAMPLE LIBRARY</p>
+      <h1>{{ t('ex.heading') }}</h1>
+      <p>{{ t('ex.subtitle') }}</p>
+    </div>
+    <a routerLink="/lab" class="lab-entry">{{ t('ex.enterLab') }} <span>↗</span></a>
+  </header>
+  <div class="examples-toolbar">
+    <label class="examples-search"
+      ><svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m16 16 5 5" /></svg
+      ><input
+        type="search"
+        [placeholder]="t('ex.searchPlaceholder')"
+        [value]="query()"
+        (input)="setQuery($event)"
+        [attr.aria-label]="t('ex.searchAria')"
+    /></label>
+    <div class="example-count">
+      <strong>{{ filtered().length }}</strong
+      ><span>/ {{ examples().length }} EXAMPLES</span>
+    </div>
+  </div>
+  <div class="example-categories">
+    @for (item of categories(); track item) {
+      <button type="button" [class.active]="category() === item" (click)="category.set(item)">
+        {{ t(item) }}
+      </button>
+    }
+  </div>
   @if (filtered().length) {
     <div class="example-grid">
       @for (example of filtered(); track example.id) {
-        <article class="example-card"><div class="example-card-meta"><span>{{ categoryOf(example) }}</span><i>{{ levelOf(example) }}</i></div><h2>{{ example.label }}</h2><p>{{ example.description }}</p><div class="example-preview"><div><span>{{ example.file }}</span><i>VY</i></div><pre>{{ preview(example.code) }}</pre></div><div class="example-card-footer"><a [routerLink]="['/examples', example.id]">查看完整示例 <span>↗</span></a><a [routerLink]="['/lab']" [queryParams]="{example: example.id}" title="在实验室打开">实验室 →</a></div></article>
+        <article class="example-card">
+          <div class="example-card-meta">
+            <span>{{ categoryLabel(example) }}</span
+            ><i>{{ levelLabel(example) }}</i>
+          </div>
+          <h2>{{ example.label }}</h2>
+          <p>{{ example.description }}</p>
+          <div class="example-preview">
+            <div>
+              <span>{{ example.file }}</span
+              ><i>VY</i>
+            </div>
+            <pre>{{ preview(example.code) }}</pre>
+          </div>
+          <div class="example-card-footer">
+            <a [routerLink]="['/examples', example.id]">{{ t('ex.viewFull') }} <span>↗</span></a
+            ><a
+              [routerLink]="['/lab']"
+              [queryParams]="{ example: example.id }"
+              [attr.title]="t('ex.labTitle')"
+              >{{ t('ex.openInLab') }} →</a
+            >
+          </div>
+        </article>
       }
     </div>
   } @else {
-    <div class="examples-empty"><h2>没有匹配的示例</h2><p>尝试其他关键词或分类。</p><button type="button" (click)="query.set(''); category.set('全部')">清除筛选</button></div>
+    <div class="examples-empty">
+      <h2>{{ t('ex.emptyTitle') }}</h2>
+      <p>{{ t('ex.emptyDesc') }}</p>
+      <button type="button" (click)="query.set(''); category.set('ex.cat.all')">
+        {{ t('ex.clearFilters') }}
+      </button>
+    </div>
   }
 </div>

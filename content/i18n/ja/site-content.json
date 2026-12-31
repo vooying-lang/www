@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "hello",
+      "file": "hello.vy",
+      "label": "簡潔な表現",
+      "description": "式が優先され、再帰も明確かつ直感的に行うことができます。",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    println(\"Hello, vylang!\");\n    println(fib(10));\n}",
+      "output": "Hello, vylang!\n55"
+    },
+    {
+      "id": "concurrency",
+      "file": "concurrency.vy",
+      "label": "構造化された同時実行性",
+      "description": "起動と停止が明確に表示され、タスクの結果が自然に統合されます。",
+      "code": "fn worker() {\n    timer::sleep(1ms).await;\n    println(\"worker woke\");\n}\n\nfn main() {\n    let h = spawn worker() as \"worker\";\n    timer::sleep(3ms).await;\n    match h.wait().await {\n        Ok(_) => println(\"joined\"),\n        Err(_) => println(\"unexpected\"),\n    }\n}",
+      "output": "worker woke\njoined"
+    },
+    {
+      "id": "parallel",
+      "file": "parallel.vy",
+      "label": "データの並列性",
+      "description": "pfor を使用して並列ループとリダクションを表現します。",
+      "code": "fn square_sum(n: i64) -> i64 {\n    let a = [0; n];\n    pfor i in 0..n {\n        a[i] = i * i;\n    }\n    let total = pfor i in 0..n reduce(0, |x, y| x + y) {\n        a[i]\n    };\n    total\n}\n\nfn main() {\n    println(square_sum(10));\n}",
+      "output": "285"
+    },
+    {
+      "id": "types",
+      "file": "types.vy",
+      "label": "代数データ型",
+      "description": "列挙とパターン マッチングにより、各形状に明確な目的地が与えられます。",
+      "code": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n}\n\nfn area(s: Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 3.141592 * r * r,\n        Shape::Rect { w, h } => w * h,\n    }\n}\n\nfn main() {\n    println(area(Shape::Circle(2.0)));\n    println(area(Shape::Rect { w: 3.0, h: 4.0 }));\n}",
+      "output": "12.566368\n12"
+    },
+    {
+      "id": "comptime",
+      "file": "comptime.vy",
+      "label": "コンパイル時間の計算",
+      "description": "確定的な作業はコンパイル時に任せてください。",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    let answer = comptime { fib(10) };\n    println(answer);\n}",
+      "output": "55"
+    }
+  ],
+  "memoryModes": [
+    {
+      "id": "auto",
+      "name": "Auto",
+      "kicker": "デフォルト・安心ファイル",
+      "title": "コンパイラに正しい判断をさせてください。",
+      "description": "コンパイラは、エスケープ不可能な割り当てが最後の使用時点で解放され、残りがガベージ コレクションに残されることを証明します。静的な所有権と借入の規律は変わりません。",
+      "command": "vyc exe --gc=auto app.vy",
+      "tags": [
+        "証明重視",
+        "最後の使用時点のリリース",
+        "GCは何でも知っている"
+      ],
+      "used": 13
+    },
+    {
+      "id": "explicit",
+      "name": "Explicit",
+      "kicker": "パフォーマンスファイル",
+      "title": "リリースが確認され、共有が開始されます。",
+      "description": "通常の値は無条件でできるだけ早く解放されます。 GC ヒープは、Rc、Arc、Gc ファミリなどの共有データのみを保持します。共有された表現力を維持しながら、確実性を手に入れましょう。",
+      "command": "vyc exe --gc=explicit app.vy",
+      "tags": [
+        "早めにリリースする",
+        "共有データ追跡",
+        "確実性を第一に"
+      ],
+      "used": 8
+    },
+    {
+      "id": "off",
+      "name": "Off",
+      "kicker": "NO-GC・埋め込みファイル",
+      "title": "GC がなく、安全性も犠牲になりません。",
+      "description": "すべての GC サービスをオフにし、共通の値をできるだけ早く解放し、空きストレージを再利用します。決定的なリソースの動作を必要とするシナリオに適しており、Gc ファミリはコンパイル時に明示的に拒否します。",
+      "command": "vyc exe --gc=off app.vy",
+      "tags": [
+        "ゼロ GC サービス",
+        "アイドルチェーンの再利用",
+        "決定論的なリソース"
+      ],
+      "used": 4
+    }
+  ],
+  "pages": [
+    {
+      "slug": "about",
+      "title": "ブーインランについて",
+      "summary": "プロジェクトの位置づけ、デザイン原則、ブランドの説明。",
+      "file": "content/pages/about.md"
+    },
+    {
+      "slug": "acknowledgements",
+      "title": "参考文献と謝辞",
+      "summary": "プロジェクトに参照とインスピレーションを提供してくれた言語、コンパイラー、ツールのコミュニティに感謝します。",
+      "file": "content/pages/acknowledgements.md"
+    },
+    {
+      "slug": "community",
+      "title": "コミュニティ",
+      "summary": "Vooying Language プロジェクトを学び、コミュニケーションし、参加してください。",
+      "file": "content/pages/community.md"
+    },
+    {
+      "slug": "news",
+      "title": "ニュース",
+      "summary": "バージョンのリリース、プロジェクトの進捗状況、コミュニティでの発表。",
+      "file": "content/pages/news.md"
+    },
+    {
+      "slug": "license",
+      "title": "一般的なライセンス条項",
+      "summary": "ツールチェーンの使用、ユーザープログラム、非営利の修正、商用サービスおよび貢献に関するライセンス条項。",
+      "file": "content/pages/license.md"
+    }
+  ],
+  "pageContents": [
+    {
+      "id": "home",
+      "name": "フロントページ",
+      "title": "システムプログラミング",
+      "accent": "次の可能性。",
+      "subtitle": "安全性は追加でチェックするものではなく、パフォーマンスは後回しではありません。 vylang は、最新のタイプ、3 レベルのメモリ管理、およびネイティブ コンパイル パイプラインを統合して、次世代システム ソフトウェアに明確で強力な表現を提供します。",
+      "file": "content/pages/home.md"
+    },
+    {
+      "id": "features",
+      "name": "言語機能",
+      "title": "言語、",
+      "accent": "完全なシステム世界。",
+      "subtitle": "デフォルトでは安全で、パフォーマンスのオーバーヘッドはなく、正しいことが証明されています。 21 の主題領域は、ファーストクラスの多値リターンや 4 軸契約から宣言的アクチュエーターや専門的コンピューティングに至るまで、vylang 設計ソリューションの全容を完全に示しています。",
+      "file": "content/pages/features.md"
+    },
+    {
+      "id": "lab",
+      "name": "語学研究室",
+      "title": "見るというよりも、",
+      "accent": "自分の手で探索してください。",
+      "subtitle": "実際の vylang 構文スライスの 5 セット。例を切り替えて、簡潔なスクリプトからネイティブ同時実行までのさまざまな式を確認します。",
+      "file": "content/pages/lab.md"
+    },
+    {
+      "id": "memory",
+      "name": "メモリ管理",
+      "title": "セキュリティモデル。",
+      "accent": "3 つの記憶戦略。",
+      "subtitle": "シナリオに応じて、リサイクル戦略は異なる場合があります。安全基準は決して変わりません。歯車をクリックすると、各戦略がどのように機能するかを確認できます。",
+      "file": "content/pages/memory.md"
+    },
+    {
+      "id": "concurrency",
+      "name": "同時実行モデル",
+      "title": "百万ものタスクの前に、",
+      "accent": "まず各ステップを明確にしてください。",
+      "subtitle": "統合されたスタックレス コルーチン モデルにより、タスクの開始、一時停止、待機、キャンセルの明確なセマンティクスが可能になります。デフォルトではメッセージングが推奨されており、共有メモリ同期プリミティブもパフォーマンス重視のシナリオ用に予約されています。",
+      "file": "content/pages/concurrency.md"
+    },
+    {
+      "id": "compiler",
+      "name": "コンパイラ",
+      "title": "各層、",
+      "accent": "すべてはあなた自身の手の中にあります。",
+      "subtitle": "言語とコンパイラは、歴史の重荷が将来を決定しないように共同設計されています。各段階には明確な境界があり、すべての変換は十分に文書化されています。",
+      "file": "content/pages/compiler.md"
+    },
+    {
+      "id": "roadmap",
+      "name": "進化ルート",
+      "title": "今日のプロジェクト",
+      "accent": "明日の言語生態学。",
+      "subtitle": "ロードマップはリリース日の約束ではなく、アーキテクチャの進化の方向性を示します。各ステップは、合格基準として完全なテストと差分検証に基づいています。",
+      "file": "content/pages/roadmap.md"
+    }
+  ]
+}

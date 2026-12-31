@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "hello",
+      "file": "hello.vy",
+      "label": "Concise expression",
+      "description": "Expressions take precedence, and recursion can also be clear and intuitive.",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    println(\"Hello, vylang!\");\n    println(fib(10));\n}",
+      "output": "Hello, vylang!\n55"
+    },
+    {
+      "id": "concurrency",
+      "file": "concurrency.vy",
+      "label": "Structured concurrency",
+      "description": "Startup and suspension are clearly visible, and task results merge naturally.",
+      "code": "fn worker() {\n    timer::sleep(1ms).await;\n    println(\"worker woke\");\n}\n\nfn main() {\n    let h = spawn worker() as \"worker\";\n    timer::sleep(3ms).await;\n    match h.wait().await {\n        Ok(_) => println(\"joined\"),\n        Err(_) => println(\"unexpected\"),\n    }\n}",
+      "output": "worker woke\njoined"
+    },
+    {
+      "id": "parallel",
+      "file": "parallel.vy",
+      "label": "Data parallelism",
+      "description": "Use pfor to express parallel loops and reductions.",
+      "code": "fn square_sum(n: i64) -> i64 {\n    let a = [0; n];\n    pfor i in 0..n {\n        a[i] = i * i;\n    }\n    let total = pfor i in 0..n reduce(0, |x, y| x + y) {\n        a[i]\n    };\n    total\n}\n\nfn main() {\n    println(square_sum(10));\n}",
+      "output": "285"
+    },
+    {
+      "id": "types",
+      "file": "types.vy",
+      "label": "Algebraic data types",
+      "description": "Enumerations and pattern matching give each shape a clear destination.",
+      "code": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n}\n\nfn area(s: Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 3.141592 * r * r,\n        Shape::Rect { w, h } => w * h,\n    }\n}\n\nfn main() {\n    println(area(Shape::Circle(2.0)));\n    println(area(Shape::Rect { w: 3.0, h: 4.0 }));\n}",
+      "output": "12.566368\n12"
+    },
+    {
+      "id": "comptime",
+      "file": "comptime.vy",
+      "label": "Compile time calculation",
+      "description": "Leave deterministic work to compile time.",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    let answer = comptime { fib(10) };\n    println(answer);\n}",
+      "output": "55"
+    }
+  ],
+  "memoryModes": [
+    {
+      "id": "auto",
+      "name": "Auto",
+      "kicker": "Default · Worry-free file",
+      "title": "Let the compiler make the right decision.",
+      "description": "The compiler proves that non-escapable allocations are released at the last point of use, leaving the rest to garbage collection. Static ownership and borrowing disciplines remain unchanged.",
+      "command": "vyc exe --gc=auto app.vy",
+      "tags": [
+        "Proof driven",
+        "Last point of use release",
+        "GC knows everything"
+      ],
+      "used": 13
+    },
+    {
+      "id": "explicit",
+      "name": "Explicit",
+      "kicker": "Performance file",
+      "title": "Release is confirmed and sharing is in order.",
+      "description": "Ordinary values ​​are released as soon as possible unconditionally. The GC heap only carries shared data such as Rc, Arc and Gc families. Take certainty in your hands while retaining the power of shared expression.",
+      "command": "vyc exe --gc=explicit app.vy",
+      "tags": [
+        "release early",
+        "Shared data tracking",
+        "Certainty first"
+      ],
+      "used": 8
+    },
+    {
+      "id": "off",
+      "name": "Off",
+      "kicker": "NO-GC · Embedded file",
+      "title": "No GC and no sacrifice in safety.",
+      "description": "Turn off all GC services, release common values ​​​​as early as possible and reuse free storage. Suitable for scenarios that require deterministic resource behavior, the Gc family will explicitly reject it at compile time.",
+      "command": "vyc exe --gc=off app.vy",
+      "tags": [
+        "Zero GC service",
+        "Idle chain reuse",
+        "deterministic resources"
+      ],
+      "used": 4
+    }
+  ],
+  "pages": [
+    {
+      "slug": "about",
+      "title": "About VooYing-lang",
+      "summary": "Project positioning, design principles and brand description.",
+      "file": "content/pages/about.md"
+    },
+    {
+      "slug": "acknowledgements",
+      "title": "References and Acknowledgments",
+      "summary": "Thanks to the language, compiler, and tool communities that provided reference and inspiration for the project.",
+      "file": "content/pages/acknowledgements.md"
+    },
+    {
+      "slug": "community",
+      "title": "Community",
+      "summary": "Learn, communicate and participate in the Vooying Language project.",
+      "file": "content/pages/community.md"
+    },
+    {
+      "slug": "news",
+      "title": "News",
+      "summary": "Version releases, project progress and community announcements.",
+      "file": "content/pages/news.md"
+    },
+    {
+      "slug": "license",
+      "title": "General licensing terms",
+      "summary": "License terms for tool chain use, user programs, non-commercial modifications, commercial services and contributions.",
+      "file": "content/pages/license.md"
+    }
+  ],
+  "pageContents": [
+    {
+      "id": "home",
+      "name": "front page",
+      "title": "System programming",
+      "accent": "Next possibility.",
+      "subtitle": "Safety is not an add-on check, and performance is not an afterthought. vylang integrates modern types, three-level memory management and a native compilation pipeline to provide clear and powerful expression for next-generation system software.",
+      "file": "content/pages/home.md"
+    },
+    {
+      "id": "features",
+      "name": "language features",
+      "title": "A language,",
+      "accent": "A complete system world.",
+      "subtitle": "Safe by default, zero performance overhead, and provably correct. 21 subject areas completely present the panorama of vylang design solutions, from first-class multi-valued returns and four-axis contracts to declarative actuators and disciplinary computing.",
+      "file": "content/pages/features.md"
+    },
+    {
+      "id": "lab",
+      "name": "Language laboratory",
+      "title": "More than watching,",
+      "accent": "Explore with your own hands.",
+      "subtitle": "Five sets of real vylang syntax slices. Switch between examples to see different expressions from concise scripts to native concurrency.",
+      "file": "content/pages/lab.md"
+    },
+    {
+      "id": "memory",
+      "name": "Memory management",
+      "title": "A security model.",
+      "accent": "Three memory strategies.",
+      "subtitle": "Depending on the scenario, the recycling strategy can be different; safety standards never change. Click on the gears to see how each strategy works.",
+      "file": "content/pages/memory.md"
+    },
+    {
+      "id": "concurrency",
+      "name": "Concurrency model",
+      "title": "Before the million tasks,",
+      "accent": "Make each step clear first.",
+      "subtitle": "The unified stackless coroutine model allows clear semantics for task startup, suspension, waiting, and cancellation. Messaging is recommended by default, and shared memory synchronization primitives are also reserved for performance-sensitive scenarios.",
+      "file": "content/pages/concurrency.md"
+    },
+    {
+      "id": "compiler",
+      "name": "compiler",
+      "title": "Each layer,",
+      "accent": "It's all in your own hands.",
+      "subtitle": "The language and compiler are co-designed to not let historical baggage determine the future. Each stage has clear boundaries and every transformation is well documented.",
+      "file": "content/pages/compiler.md"
+    },
+    {
+      "id": "roadmap",
+      "name": "Evolution route",
+      "title": "Today's project",
+      "accent": "Tomorrow’s language ecology.",
+      "subtitle": "A roadmap is not a release date commitment, but an architectural evolution direction. Each step is based on complete testing and differential verification as acceptance criteria.",
+      "file": "content/pages/roadmap.md"
+    }
+  ]
+}

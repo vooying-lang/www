@@ -1,0 +1,817 @@
+{
+  "categories": [
+    {
+      "id": "all",
+      "label": "Todos os domínios",
+      "shortLabel": "Todos"
+    },
+    {
+      "id": "language",
+      "label": "Linguagem e tipos",
+      "shortLabel": "Tipo"
+    },
+    {
+      "id": "memory",
+      "label": "Memória e segurança",
+      "shortLabel": "Memória"
+    },
+    {
+      "id": "verification",
+      "label": "Contratos e verificação",
+      "shortLabel": "Verificar"
+    },
+    {
+      "id": "compute",
+      "label": "Concorrência e cômputo",
+      "shortLabel": "Calcular"
+    },
+    {
+      "id": "engineering",
+      "label": "Engenharia",
+      "shortLabel": "Projeto"
+    }
+  ],
+  "pillars": [
+    {
+      "icon": "shield",
+      "en": "SAFETY BY DEFAULT",
+      "title": "Seguro por padrão",
+      "description": "Não há acessos pendentes, leituras fora dos limites, uso após liberação, leituras não inicializadas ou corridas de dados em código seguro. Realizado por verificação de tipo, verificação de empréstimo, gerenciamento de propriedade e memória, compensações de desempenho e segurança são explicitadas em arquivos de parâmetros.",
+      "keywords": [
+        "propriedade",
+        "cheque emprestado",
+        "Sem competição de dados"
+      ],
+      "accent": "cyan",
+      "span": "wide"
+    },
+    {
+      "icon": "bolt",
+      "en": "ZERO OVERHEAD",
+      "title": "Desempenho extremo",
+      "description": "O desempenho de execução, o volume do produto e o uso de recursos são ancorados pela implementação ideal da mesma semântica, e a \"sobrecarga zero\" é executada em todo o design.",
+      "keywords": [
+        "Abstração sem sobrecarga",
+        "execução nativa"
+      ],
+      "accent": "violet",
+      "span": "wide"
+    },
+    {
+      "icon": "stack",
+      "en": "FULLY SELF-CONTAINED",
+      "title": "Autopesquisa completa e autossuficiência",
+      "description": "Todo o pipeline do compilador é autodesenvolvido e não possui dependências de terceiros; o produto e o tempo de execução não dependem de back-ends, código de inicialização ou tempo de execução de terceiros, e a inicialização, o agendamento e o gerenciamento de memória são todos autodesenvolvidos.",
+      "keywords": [
+        "Zero dependências de terceiros",
+        "binário nativo"
+      ],
+      "accent": "blue",
+      "span": "wide"
+    },
+    {
+      "icon": "certificate",
+      "en": "PROVABLE & AUDITABLE",
+      "title": "Comprovável, verificável",
+      "description": "Desde tipos refinados até certificados de evidência, a correção não é algo que possa ser “testado”, mas é portátil e revisável.",
+      "keywords": [
+        "Tipo de refinamento",
+        "certificado de prova"
+      ],
+      "accent": "mint",
+      "span": "half"
+    },
+    {
+      "icon": "spark",
+      "en": "COHERENT SYNTAX",
+      "title": "Sintaxe elegante",
+      "description": "`fn` / `let mut` / `struct` / `enum` / `match` / `impl` formam um modelo mental consistente e autoconsistente com propriedade e semântica de movimento, que pode ser lido em uma tela e os conceitos são previsíveis.",
+      "keywords": [
+        "modelo mental consistente",
+        "Legível em uma tela"
+      ],
+      "accent": "pink",
+      "span": "half"
+    }
+  ],
+  "spotlights": [
+    {
+      "domainIndex": 2,
+      "kicker": "SIGNATURE 01 / MULTI-VALUE",
+      "title": "O valor de retorno não precisa ser compactado e depois descompactado.",
+      "description": "O retorno de vários valores de primeira classe funciona em conjunto com a carga útil de vários resultados de sucesso: retorno por nome, reorganização de seleção de posição, correspondência de vários resultados e expansão `?` por número de bytes do pacote de sucesso, todos são concluídos na estrutura nativa do idioma.",
+      "highlights": [
+        "embaralhar por nome retornar",
+        "Reorganização da seleção de posição `.result(1, 0)`",
+        "Cargas múltiplas `Result<T, U, E>`",
+        "`-> T, T` genérico de vários valores"
+      ],
+      "code": "fn divmod(a: i64, b: i64) -> (q: i64, r: i64) {\n    return r = a % b, q = a / b;   // 按名乱序，提交按签名位序\n}\n\nfn parse_pair(s: str) -> Result<i64, usize, str>;\n\nfn demo(input: str) -> Result<i64> {\n    let q, r = divmod(100, 7);\n    let value, consumed = parse_pair(input)?; // ? 按成功包元数展开\n\n    match divmod(q, r) {\n        next, 0 if next > 0 => Ok(next * 100),\n        _, rem => Ok(rem),\n    }\n}",
+      "file": "multi-value.vy",
+      "accent": "cyan"
+    },
+    {
+      "domainIndex": 5,
+      "kicker": "SIGNATURE 02 / REFINEMENT",
+      "title": "Deixe as restrições de intervalo serem escritas no próprio tipo.",
+      "description": "Os tipos descrevem não apenas a forma dos dados, mas também as condições que eles satisfazem. A verificação de limites prováveis é eliminada em tempo de compilação e `#[prove]` também pode ser usado para abrir a porta de prova estrita.",
+      "highlights": [
+        "`where self in 0..=100`",
+        "Propagação condicional em tempo de compilação de ramificação",
+        "A verificação comprovável tem zero sobrecarga de tempo de execução",
+        "Porta à prova rigorosa `#[prove]`"
+      ],
+      "code": "type Pos = i64 where self > 0;\ntype Pct = i64 where self in 0..=100;\n\nfn scale(x: i64 where x > 0, pct: Pct) -> i64 {\n    x * pct / 100\n}\n\nfn demo(x: i64) -> i64 {\n    if x > 0 {\n        let p: Pos = x;      // 编译期证明，无运行期检查\n        return scale(p, 85);\n    }\n    0\n}\n\n#[prove]\nfn certified_div(a: i64, b: i64 where b != 0) -> i64 {\n    a / b\n}",
+      "file": "refinement.vy",
+      "accent": "mint"
+    },
+    {
+      "domainIndex": 6,
+      "kicker": "SIGNATURE 03 / CONTRACTS",
+      "title": "CONDUTA, USO, DESEMPENHO E ERROS SÃO O CONTRATO.",
+      "description": "Contratos são acordos em nível de idioma. As pré-condições só podem ser reduzidas e as pós-condições só podem ser melhoradas; o ritmo de chamada e as intenções de desempenho são escritos na declaração e cumpridos pela implementação, em vez de ficarem nos comentários.",
+      "highlights": [
+        "Redução frontal/aprimoramento de pós",
+        "Contrato de uso `repeat self`",
+        "Semântica de recursos `exactly_once`",
+        "Intenção de desempenho verificável"
+      ],
+      "code": "trait Parser {\n    #[requires(!s.is_empty())]\n    #[ensures(r => r.ok)]\n    fn parse(s: str) -> Result<i64, usize, str>;\n}\n\ncontract Cache::get { repeat self; }\ncontract Session::close { consume self; exactly_once; }\n\ncontract performance fold_perf {\n    direct f;\n    inline f;\n    no_alloc f.environment;\n}\n\ncontract par_map { share f across workers; }",
+      "file": "contracts.vy",
+      "accent": "violet"
+    },
+    {
+      "domainIndex": 3,
+      "kicker": "SIGNATURE 04 / MEMORY",
+      "title": "Da reciclagem totalmente automática à totalmente livre de GC.",
+      "description": "A mesma linguagem cobre três níveis de estratégias de memória e a semântica do código-fonte permanece consistente; a destruição determinística permite que o tempo de liberação de recursos seja previsível e que os dados compartilhados e o layout compacto de bits tenham seu devido lugar.",
+      "highlights": [
+        "auto: comprove a reciclagem do driver",
+        "explícito: Determine o lançamento o mais cedo possível",
+        "desativado: Orçamento zero de recursos de GC",
+        "Destruição determinística da cauda do bloco"
+      ],
+      "code": "scope {\n    let f = File::open(\"data.txt\");\n    // 离开 scope 时自动析构，释放时机确定\n}   // 资源早释放也可用 arena 限定生命周期\n\nenum List {\n    Nil,\n    Cons(i64, Box<List>),\n}\n\nlet r = Rc::new(List::Nil);\nlet w = r.downgrade();\nmatch w.upgrade() {\n    Some(h) => println(\"alive\"),\n    None => println(\"released\"),\n}\n\nlet packed: u4 = 15;   // 子位宽标量打包存储",
+      "file": "memory-modes.vy",
+      "accent": "blue"
+    },
+    {
+      "domainIndex": 7,
+      "kicker": "SIGNATURE 05 / EFFECTS",
+      "title": "Os efeitos colaterais estão escritos na assinatura, não mais ocultos na implementação.",
+      "description": "As linhas de efeito fazem parte da identidade do tipo de função. A interface declara um limite superior para o efeito e a implementação só pode convergir; a semântica assíncrona e de efeito compartilham o mesmo conjunto de mecanismos de cancelamento, limpeza e registro.",
+      "highlights": [
+        "Linha de efeito `with {Log, Async}`",
+        "efeito impl ⊆ limite superior do traço",
+        "`async fn` é equivalente a `with {Async}`",
+        "A sequência de criação reversa não conseguiu limpar"
+      ],
+      "code": "fn handler(x: i64) -> i64 with {Async} {\n    x + 1\n}\n\ntrait Service {\n    fn handle(req: Req) -> Resp with {Log, Async};\n    // impl 的实际效果 ⊆ trait 声明\n}\n\nfn main() {\n    let fns: [async fn(i64) -> i64] = [handler];\n    let _ = fns[0];\n}",
+      "file": "effects.vy",
+      "accent": "pink"
+    },
+    {
+      "domainIndex": 13,
+      "kicker": "SIGNATURE 06 / PARAMETER PACKS",
+      "title": "Torne-se um cidadão de primeira classe com programação atômica.",
+      "description": "O pacote de parâmetros percorre a camada de tipo e a camada de valor: encaminhamento de aridade arbitrária, indexação e aritmética em nível de tipo, vinculação de margem, derivação de filtragem em tempo de compilação e reflexão de tipo e um conjunto consistente de sintaxe.",
+      "highlights": [
+        "`Ts...` Expansão arbitrária",
+        "Índice `Ts[Ts.len() - 1]`",
+        "Encadernação de margem `let (head, tail...)`",
+        "Filtragem inferencial em tempo de compilação"
+      ],
+      "code": "fn apply<R, ...Ts>(f: fn(Ts...) -> R, ...args: Ts) -> R {\n    f(args...)\n}\n\nfn first<Ts...>(args...: Ts...) -> Ts[0] {\n    args[0]\n}\n\nfn nth<const I: usize, Ts...>(args...: Ts...) -> Ts[I] {\n    args[I]\n}\n\nfn tail<Ts...>(args...: Ts...) -> (for T, i in Ts if i > 0 => T)...;\n\nfn demo() {\n    let a = first(42, true);\n    let (head, rest...) = (1, 2, 3);\n    let doubled = (for inline v in rest => v + v);\n}",
+      "file": "parameter-packs.vy",
+      "accent": "cyan"
+    }
+  ],
+  "spotlightLabels": [
+    "Retorno multivalor de primeira classe",
+    "Tipos de refinamento e provas",
+    "Sistema de contrato de quatro eixos",
+    "Memória e destruição de terceiro nível",
+    "sistema efetor",
+    "Pacotes de parâmetros e elementos"
+  ],
+  "domains": [
+    {
+      "index": 1,
+      "id": "language-fundamentals",
+      "category": "language",
+      "title": "Linguagem básica",
+      "en": "LANGUAGE FUNDAMENTALS",
+      "lead": "A largura faz parte de um tipo; tuplas, strings, encerramentos e cadeias condicionais formam expressões leves e cotidianas.",
+      "points": [
+        "**Modelo do tipo largura fixa**: número inteiro `i8..i256` / `u8..u256` / `usize` / `isize` (também existem famílias de largura de sub-bit de 1/2/4 bits), ponto flutuante `f16` / `bf16` / `f32` / `f64` / `f128` e `f8` Família de baixa precisão - o tamanho de cada valor faz parte do tipo.",
+        "**Sufixo literal largura fixa + inferência adaptativa**: `1u8`, `1.5f32`; nenhum sufixo inferido de acordo com o contexto; base arbitrária, número inteiro grande e texto de ponto flutuante estendido suporte de espectro completo.",
+        "**Operação na mesma largura**: `as` explícito em larguras, as alterações de largura são claramente visíveis no código.",
+        "**Cidadão de primeira classe tupla, identificador compartilhado `str`**: aquisição de valor multicomponente é barata; a emenda e a cópia de strings não consomem o valor original.",
+        "**Encerramento e modelo chamável unificado**: estratégia de captura explícita, valores de função e funções de ordem superior são integrados em um só.",
+        "**Cadeia condicional**: `if let ... && ...`, `while let` e cadeia de guarda correspondente, o escopo de ligação é claro."
+      ],
+      "tags": [
+        "i256",
+        "f128",
+        "u4",
+        "tupla",
+        "encerramento",
+        "if let"
+      ],
+      "accent": "cyan",
+      "code": "fn divmod(a: i64, b: i64) -> (i64, i64) {\n    (a / b, a % b)\n}\n\nfn main() -> i64 {\n    let dm = divmod(17, 5);\n    let double = |x: i64| x * 2;\n    let t = \"prefix\" + \"suffix\";   // 拼接复制不消耗原字符串\n    match dm.0 {\n        0 => println(\"zero\"),\n        3 => println(\"three\"),\n        _ => println(\"other\"),\n    };\n    0\n}",
+      "file": "fundamentals.vy"
+    },
+    {
+      "index": 2,
+      "id": "multi-value-return",
+      "category": "language",
+      "title": "Tratamento de erros e retornos de vários valores",
+      "en": "MULTI-VALUE & RESULT",
+      "lead": "Capacidade de assinatura: O código do modelo de referência é substituído diretamente pela forma nativa da linguagem.",
+      "points": [
+        "**Operador `?`**: erro retorna antecipadamente, sobrecarga zero; quando aplicado à carga útil `Result` com sucesso múltiplo, expanda de acordo com o número de elementos de pacote bem-sucedidos.",
+        "**Retorno multivalor de primeira classe**: Anônimo/nomeado/embaralhado por nome, desestruturação, reorganização de seleção de posição, resultados múltiplos `match`, fechamento e cadeia genérica de multivalor são consistentes.",
+        "**Resultado de carga útil de sucesso múltiplo**: formulários do analisador como \"valor + comprimento consumido\" tornam-se diretamente estruturas nativas da linguagem."
+      ],
+      "tags": [
+        "Result<T, U, E>",
+        "?",
+        ".result()",
+        "correspondência de vários resultados"
+      ],
+      "accent": "cyan",
+      "code": "fn divmod(a: i64, b: i64) -> (q: i64, r: i64) {\n    return r = a % b, q = a / b;\n}\nlet q, r = divmod(100, 7);                 // 多值解构\nlet rr, qq = divmod(100, 7).result(1, 0);  // 选位重排\n\nmatch divmod(10, 2) {\n    q, r if r == 0 => q * 100,\n    _, r => r,\n}\n\nfn parse_pair(s: str) -> Result<i64, usize, str>;\nlet value, consumed = parse_pair(input)?;\n\nfn duplicate<T>(v: T) -> T, T { return v, v; }   // 泛型多值",
+      "file": "multi-value-full.vy"
+    },
+    {
+      "index": 3,
+      "id": "memory-management",
+      "category": "memory",
+      "title": "Gerenciamento de memória: GC de três estágios e destruição determinística",
+      "en": "MEMORY & DETERMINISTIC DROP",
+      "lead": "Abrangendo o continuum desde a “reciclagem totalmente automática” até à “completamente não reciclagem”, o momento da destruição é determinado e previsível.",
+      "points": [
+        "**arquivo automático**: driver de prova, a maior parte da memória não tem sobrecarga de tempo de execução e é reciclada somente quando é totalmente recuperada.",
+        "**arquivo explícito**: os nomes comuns são liberados de forma determinística o mais cedo possível e o heap do GC contém apenas dados realmente compartilhados.",
+        "**off file**: Sem GC, o orçamento de recursos ancora este arquivo.",
+        "**Destruição determinística**: A cauda do bloco é automaticamente destruída; `scope`/`arena` pode limitar ainda mais o ciclo de vida e liberar recursos antecipadamente.",
+        "**Identificadores próprios e compartilhados**: `Box<T>` torna os tipos recursivos naturalmente graváveis, `Rc`/`Weak` e `Gc<T>`/`GcCell<T>` transportam dados compartilhados.",
+        "**Compactação em nível de bit e organização regional**: `u4` e outros armazenamentos compactados escalares de sublargura de bits, com suporte para fatiamento de bits `BitSlice`, organização do ciclo de vida regional e contabilidade de desempenho em nível regional."
+      ],
+      "tags": [
+        "auto / explicit / off",
+        "Box<T>",
+        "Rc / Weak",
+        "BitSlice",
+        "arena"
+      ],
+      "accent": "blue",
+      "flow": [
+        "automático · Driver de prova",
+        "explícito · liberar o mais cedo possível",
+        "desligado · Sem GC"
+      ],
+      "code": "scope {\n    let f = File::open(\"data.txt\");\n    // 块尾自动析构，时机确定\n}\n\nenum List { Nil, Cons(i64, Box<List>) }\n\nfn share() {\n    let r = Rc::new(42);\n    let w = r.downgrade();\n    match w.upgrade() {\n        Some(h) => println(\"shared\"),\n        None => println(\"dropped\"),\n    };\n}\n\nlet x: u4 = 15;   // 位级紧凑布局",
+      "file": "memory.vy"
+    },
+    {
+      "index": 4,
+      "id": "types-traits-dyn",
+      "category": "language",
+      "title": "Sistemas de tipos: genéricos, características e dyn",
+      "en": "GENERICS, TRAITS & DYN",
+      "lead": "Contratos de campo, despacho especializado e objetos dinâmicos são combinados livremente, e a abstração tem poder expressivo e limites claros.",
+      "points": [
+        "**Espectro completo de genéricos**: funções/estruturas/enumerações/uniões/parâmetros padrão/tipos/características associados são todos suportados; expressões e parâmetros explícitos são escritos de forma unificada, sem qualquer ambigüidade.",
+        "**sistema de características**: herança de supertraços (diagnóstico de banda), herança de diamante é legal, tipos associados, declarações de campo de características (os campos são contratos, não armazenados), aliases de características genéricas, métodos padrão e encaminhamento de campo.",
+        "**Especialização de implementação genérica**: um subconjunto mais restrito oferece uma implementação mais específica, `refine impl` permite que o mais específico vença e os métodos ausentes retrocedem automaticamente.",
+        "**Objeto de traço `dyn`**: conjuntos de traços únicos/múltiplos, objetos de traços genéricos, sondagem e transformação de traços cruzados, upcast de supertraços, leitura de campo vtable, auto-valor por valor, clonagem `-> Self`, manipulação (`Rc` / `Arc` / `Gc<dyn T>` / `Weak<dyn T>`) e dyn estático.",
+        "**Iterador**: Protocolo estático `next(&mut self) -> Option<T>`, combinador e `for x in it` all-pass."
+      ],
+      "tags": [
+        "campo de característica",
+        "refine impl",
+        "dyn A + B",
+        "forward",
+        "Tipo de associação"
+      ],
+      "accent": "violet",
+      "code": "trait HasXY { x: i64; y: i64; }\nimpl HasXY for P2 {}\nfn area<T: HasXY>(t: T) -> i64 { t.x * t.y }\n\ntrait TextIo<T> = Reader<T> + Writer<T>;\nimpl Shape for Buffer { forward self.inner; }\n\nimpl<T> Show for Cell<T> { fn show(&self) {} }\nrefine impl Show for Cell<i64> { fn show(&self) {} }\n\nfn demo(rect: Rect, c: dyn A + B) {\n    let d: dyn Draw<i64> = rect;\n    d.draw();\n    let m: dyn A + B = c;\n    m.fa(); m.fb();\n    let a: dyn A = m;\n    match d as B { Some(ob) => ob.fb(), None => () }\n\n    let map = HashMap<i64, i64>::new();\n    for x in v.into_iter() { sum = sum + x; }\n}",
+      "file": "traits-dyn.vy"
+    },
+    {
+      "index": 5,
+      "id": "refinement-proofs",
+      "category": "language",
+      "title": "Tipos refinados e sistemas de prova",
+      "en": "REFINEMENT TYPES & PROOFS",
+      "lead": "As restrições de intervalo são escritas em tipos, que podem ser comprovadamente verificados para eliminação de custo zero e também podem ser estritamente controlados.",
+      "points": [
+        "**O intervalo de valores é o tipo**: `type Pos = i64 where self > 0` Deixe o tipo descrever \"o que é\" e \"o que satisfaz\" ao mesmo tempo.",
+        "**Verificação de limite unificado**: as restrições `where` em aliases e parâmetros de função são verificadas quanto à consistência nos limites de atribuição, chamada e retorno.",
+        "**Eliminação orientada por prova**: o provador de intervalo elimina verificações prováveis em tempo de compilação e não gera código de verificação em tempo de execução.",
+        "**`#[prove]` Strict Proof Gate**: Todas as verificações dentro da função devem ser provadas em tempo de compilação, caso contrário, a compilação falhará."
+      ],
+      "tags": [
+        "where self",
+        "#[prove]",
+        "Prova de intervalo",
+        "Inspeção com custo zero"
+      ],
+      "accent": "mint",
+      "code": "type Pos = i64 where self > 0;\ntype Pct = i64 where self in 0..=100;\nfn scale(x: i64 where x > 0, pct: Pct) -> i64 { x * pct / 100 }\n\nfn checked(x: i64) -> i64 {\n    if x > 0 {\n        let p: Pos = x;       // 编译期证明，无运行期检查\n        return scale(p, 90);\n    }\n    0\n}\n\n#[prove]\nfn certified_div(a: i64, b: i64 where b != 0) -> i64 {\n    a / b\n}",
+      "file": "refinement-full.vy"
+    },
+    {
+      "index": 6,
+      "id": "contracts",
+      "category": "verification",
+      "title": "Sistema de contrato: acordo de quatro eixos",
+      "en": "BEHAVIOR, USAGE & PERFORMANCE",
+      "lead": "Os quatro eixos de comportamento, uso, desempenho e erros são protocolizados, e o desvio entre interface e implementação é revelado durante o período de design.",
+      "points": [
+        "**Contrato de comportamento**: o impl de pré-condição `#[requires]` só pode ser reduzido, o impl de pós-condição `#[ensures]` só pode ser aumentado e a direcionalidade é verificada em tempo de compilação.",
+        "**Contrato de uso**: `contract Type::method` declara uso legal, como `repeat self` ou `consume self; exactly_once;`.",
+        "**Contrato de desempenho**: `direct`, `inline`, `no_alloc` e intenções de compartilhamento entre trabalhadores inserem o código e têm garantia de cumprimento por verificação.",
+        "**Deep Static Accounting**: recursos de chamada suportados e contabilidade de reentrada exclusiva, análise resumida de preservação de valor de retorno, solução estruturada de mobilidade/compartilhamento (com diagnóstico preciso de caminho de campo), protocolo de liberação e cinco tipos de verificação de plano transversal."
+      ],
+      "tags": [
+        "requires / ensures",
+        "exactly_once",
+        "no_alloc",
+        "Contabilidade de reentrada"
+      ],
+      "accent": "violet",
+      "code": "trait Parser {\n    #[requires(!s.is_empty())]\n    #[ensures(r => r.ok)]\n    fn parse(s: str) -> Result<i64, usize, str>;\n}\n\ncontract Cache::get { repeat self; }\ncontract Session::close { consume self; exactly_once; }\n\ncontract performance fold_perf {\n    direct f;\n    inline f;\n    no_alloc f.environment;\n}\ncontract par_map { share f across workers; }",
+      "file": "contracts-full.vy"
+    },
+    {
+      "index": 7,
+      "id": "effects",
+      "category": "verification",
+      "title": "Sistema efetor",
+      "en": "EXPLICIT EFFECT ROWS",
+      "lead": "Os efeitos colaterais são uma parte explícita da assinatura: visíveis, restringíveis, combináveis e transportados por toda a semântica do tempo de execução.",
+      "points": [
+        "**A linha de efeito é a identidade do tipo**: `with {Async}` torna os efeitos colaterais executáveis da função parte da assinatura do tipo.",
+        "**Restrição do limite superior do efeito**: trait declara o limite superior `with {Log, Async}`, e o efeito real de impl deve ser um subconjunto de seu limite superior.",
+        "**Isomórfico para assíncrono**: `async fn` é a forma equivalente de `with {Async}`, e fechamentos e matrizes de função podem ser anotados diretamente de maneira uniforme.",
+        "**Semântica consistente em tempo de execução**: cancelamento de tarefas, rastreamentos de limpeza e logs de efeitos são executados junto com o mesmo conjunto de semântica; a limpeza de falhas é executada em ordem de bloco e ordem de criação reversa."
+      ],
+      "tags": [
+        "with {Async}",
+        "Limite superior do efeito",
+        "async fn",
+        "Cancelar e limpar"
+      ],
+      "accent": "pink",
+      "code": "fn handler(x: i64) -> i64 with {Async} {\n    x + 1\n}\n\ntrait Service {\n    fn handle(req: Req) -> Resp with {Log, Async};\n}\n\nfn build_handlers() {\n    let fns: [async fn(i64) -> i64] = [handler];\n}",
+      "file": "effects-full.vy"
+    },
+    {
+      "index": 8,
+      "id": "verification-evidence",
+      "category": "verification",
+      "title": "Sistema de verificação e evidência",
+      "en": "VERIFICATION & EVIDENCE",
+      "lead": "Desde uma única função até todo o programa, as evidências de verificação são acumuladas camada por camada, portáteis e revisáveis.",
+      "points": [
+        "**Verificador parcial**: o contrato semântico e as evidências são verificados no nível da função e `vyc explain` gera um relatório legível por máquina.",
+        "**Regra de implicação de contrato**: regras de inferência de referência integradas para verificar uniformemente a direção de implicação `requires`/`ensures` e restrições de intervalo.",
+        "**Certificado de Evidência**: A conclusão da verificação é solidificada em um certificado, registrando corpus, métricas, raiz de confiança e teoria raiz para apoiar a demonstração de segurança e a cadeia de auditoria.",
+        "**Confiança portátil**: a evidência não é apenas deixada no log de construção, mas é repassada junto com o produto e o módulo e pode ser revisada a qualquer momento."
+      ],
+      "tags": [
+        "verificação parcial",
+        "implicação do contrato",
+        "certificado de prova",
+        "vyc explain"
+      ],
+      "accent": "mint",
+      "code": "// 契约与精化约束共同进入函数级证据\ntype NonZero = i64 where self != 0;\n\n#[prove]\nfn normalize(value: i64, divisor: NonZero) -> i64 {\n    value / divisor\n}",
+      "file": "evidence.vy",
+      "note": "A execução do vyc explica exporta um contrato legível por máquina e um relatório de reconciliação de prova para consumo por auditorias ou ferramentas externas."
+    },
+    {
+      "index": 9,
+      "id": "concurrency-executors",
+      "category": "compute",
+      "title": "Simultaneidade, Executores e Paralelismo",
+      "en": "ASYNC, EXECUTORS & PARALLELISM",
+      "lead": "A topologia de tempo de execução é um texto de programa digitado com semântica clara para agendamento de tarefas, prazos e fluxos de dados paralelos.",
+      "points": [
+        "**async/await e tarefas**: assíncrono fn, fechamento assíncrono, tarefa `spawn` e `JoinHandle`, linhas de cancelamento e corte são totalmente coordenadas.",
+        "**Executor declarativo**: Pools nomeados, `percore`, agendamento roubado, filas limitadas, materialização de acordo com a topologia real da CPU, núcleos vinculados, seleção de layout NUMA, observabilidade (estatísticas/rastreamento) estão todos disponíveis.",
+        "**Execução verificável**: a prova de hash do plano, a reprodução verdadeira e os recursos anti-adulteração tornam a topologia de execução revisável.",
+        "**Paralelismo de dados e segurança compartilhada**: `pfor` O paralelismo de dados é uma afirmação de primeira classe; o envio e recebimento baseado em método de canal transfere propriedade por valor e famílias e bloqueios de operações atômicas formam uma base de segurança de memória compartilhada.",
+        "**Ciclo de vida e ator**: Referências emprestadas não podem cruzar tarefas e a relação de sobrevivência é garantida pelo sistema de tipos; protocolo de ator, particionamento de domínio e sincronização de memória fraca cobrem os dois quadrantes de simultaneidade de memória distribuída e compartilhada."
+      ],
+      "tags": [
+        "executor",
+        "spawn on ... within",
+        "pfor",
+        "JoinHandle",
+        "NUMA"
+      ],
+      "accent": "blue",
+      "code": "executor io { workers: 2, queue: 16, policy: stealing }\n\nasync fn run(ch: Channel<i64>) -> Result<i64> {\n    let h = spawn work() on io within 50ms;\n    println(h.wait().await?);   // DeadlineExceeded / Cancelled\n\n    ch.send(1).await;\n    let msg = ch.recv().await?;\n    Ok(msg)\n}\n\npfor i in 0..n { a[i] = b[i] + c[i]; }",
+      "file": "executor.vy"
+    },
+    {
+      "index": 10,
+      "id": "simd-gpu",
+      "category": "compute",
+      "title": "Vetores SIMD e computação GPU",
+      "en": "SIMD VECTORS & GPU KERNELS",
+      "lead": "Vetores e funções do kernel são recursos integrados da linguagem e não requerem montagem intrínseca externa.",
+      "points": [
+        "**SIMD Full Matrix**: abrange `{i, u, f}{8..64}x{...}` (largura de vetor de 64–512 bits), auto-splat escalar a custo zero.",
+        "**Máscara de tipo forte e operação de pista**: A comparação gera máscara de tipo forte, roteamento `blend`, redução `reduce_sum`, reorganização de pista `shuffle::<...>()`.",
+        "**Função de kernel da GPU**: função de kernel marcada como `#[gpu]`, com suporte para memória compartilhada em nível de bloco `GpuBuf<T>`, `gpu.tid()`, `gpu_shared` e `gpu.barrier()`, iniciada por meio de `gpu_launch`.",
+        "**Simulação e caminhos duplos nativos**: Suporta execução de simulação em etapas de bloqueio e emissão SPIR-V nativa; a competição de dados durante a simulação é um erro de tempo de execução, suporta nove tipos de RMW atômico e retorno de valor de convergência."
+      ],
+      "tags": [
+        "f64x4",
+        "mask64x4",
+        "#[gpu]",
+        "SPIR-V",
+        "gpu_launch"
+      ],
+      "accent": "pink",
+      "code": "fn vector_demo() {\n    let a: f64x4 = [1.0, 2.0, 3.0, 4.0];\n    let m: mask64x4 = a > 2.0;\n    let t = m.blend(a, f64x4::zeros());\n    println(a.reduce_sum());\n    a.shuffle::<0, 2, 1, 3>();\n}\n\n#[gpu]\nfn kern(xs: GpuBuf<i64>, n: i64) -> i64 {\n    let i = gpu.tid();\n    let s = gpu_shared::<i64>(32);\n    gpu.barrier();\n    xs[i]\n}\n\nfn launch(xs: GpuBuf<i64>) {\n    gpu_launch(kern, 4, 128, xs, 512);\n}",
+      "file": "simd-gpu.vy"
+    },
+    {
+      "index": 11,
+      "id": "scientific-domains",
+      "category": "compute",
+      "title": "Área temática: Computação Científica Incorporada",
+      "en": "SCIENTIFIC DOMAINS",
+      "lead": "Dimensões físicas, números racionais precisos e fórmulas químicas tornaram-se parte da expressão nativa da linguagem.",
+      "points": [
+        "**Domínio físico**: `domain physics` possui unidades integradas para derivação e cálculo automáticos, e `1/2 · m · v²` participa diretamente da verificação dimensional.",
+        "**Domínio matemático**: `domain mathematics` usa números racionais exatos em vez de aproximações de ponto flutuante (`1/3 + 1/6 = 1/2`), suportando conjuntos, matrizes e somas.",
+        "**Domínio químico**: `domain chemistry` fornece análise de fórmula química e expressão de composição.",
+        "**Os dois sistemas numéricos são complementares**: a linguagem possui sistema de unidades `unit`/`to` integrado e campos matemáticos precisos/simbólicos, e a biblioteca numérica padrão (`math::sqrt`, etc.) fornece cálculos numéricos gerais de ponto flutuante."
+      ],
+      "tags": [
+        "domain physics",
+        "números racionais exatos",
+        "unit / to",
+        "domain chemistry"
+      ],
+      "accent": "cyan",
+      "code": "let energy = domain physics {\n    m = 2 kg;\n    v = 3 m / 2 s;\n    1/2 · m · v²        // 单位自动推导与核算\n};\n\nlet exact = domain mathematics {\n    1/3 + 1/6           // 精确有理数：1/2\n};\n\ndomain chemistry {\n    // 化学式解析\n};",
+      "file": "domains.vy"
+    },
+    {
+      "index": 12,
+      "id": "metaprogramming",
+      "category": "compute",
+      "title": "Metaprogramação: macros, tempo de compilação e derivação",
+      "en": "MACROS, COMPTIME & DERIVE",
+      "lead": "Macros declarativas, execução em tempo de compilação e derivação automática fazem seu trabalho, deixando zero resíduo em tempo de execução.",
+      "points": [
+        "**Macro Declarativa**: Todos os itens, instruções, expressões e bits de tipo são passados, e expansão repetida `$(...)` e macros locais são suportadas.",
+        "**`comptime`**: Metaprogramação processual executada em tempo de compilação, os resultados do cálculo são solidificados em constantes de tempo de compilação e há zero resíduos em tempo de execução.",
+        "**`derive`**: `Clone` derivado de estrutura não possui recursos de anotação manuscrita; `impl` manuscrito sempre tem precedência sobre a derivação automática."
+      ],
+      "tags": [
+        "macro",
+        "comptime",
+        "#[derive]",
+        "Zero resíduos durante a operação"
+      ],
+      "accent": "violet",
+      "code": "macro twice { (x) => (x + x) }\nlet y = twice!(21);\n\ncomptime fn squares() -> [i64; 8] {\n    let mut out = [0; 8];\n    for i in 0..8 { out[i] = i * i; }\n    out\n}\nstatic SQ: [i64; 8] = squares();\n\n#[derive(clone, copy)]\nstruct P { x: i64, y: i64 }",
+      "file": "metaprogramming.vy"
+    },
+    {
+      "index": 13,
+      "id": "parameter-packs",
+      "category": "language",
+      "title": "Pacotes de parâmetros e multivalores genéricos",
+      "en": "PARAMETER PACKS & VARIADICS",
+      "lead": "Cidadania de primeira classe da programação atômica: pacotes de tipos, pacotes de valores e derivação funcionam sob o mesmo conjunto de regras.",
+      "points": [
+        "**Encaminhamento de número arbitrário**: `...Ts`/`...args` e `f(args...)` suportam encaminhamento completo de assinatura de função.",
+        "**Indexação e aritmética em nível de tipo**: `Ts[0]`, `Ts[Ts.len() - 1]` e `const I: usize` têm tipos de retorno selecionados com precisão em tempo de compilação.",
+        "**Vinculação de margem e emenda de pacotes**: O modo Tupla suporta `let (head, tail...) = args`, `concat` pode conectar dois tipos de pacotes.",
+        "**Derivação da camada tipo/valor**: `(for T, i in Ts if i > 0 => T)` oferece suporte à filtragem em tempo de compilação e `for inline v in args` conclui a conversão de valor.",
+        "**Reflexão de tipo**: `unpack_type(T)` desmonta tipos de tupla em pacotes de parâmetros de elemento."
+      ],
+      "tags": [
+        "Ts...",
+        "Ts.len()",
+        "encadernação de margem",
+        "for T, i in Ts",
+        "unpack_type"
+      ],
+      "accent": "cyan",
+      "code": "fn apply<R, ...Ts>(f: fn(Ts...) -> R, ...args: Ts) -> R { f(args...) }\napply(add, 3, 4);\n\nfn first<Ts...>(args...: Ts...) -> Ts[0] { args[0] }\nlet a = first(42, true);\n\nfn last_of<Ts...>(args...: Ts...) -> Ts[Ts.len() - 1];\nfn nth<const I: usize, Ts...>(args...: Ts...) -> Ts[I] { args[I] }\nlet (head, tail...) = args;\n\nfn concat<As..., Bs...>(a: (As...), b: (Bs...)) -> (As..., Bs...);\nfn tail<Ts...>(args...: Ts...) -> (for T, i in Ts if i > 0 => T)...;\nlet doubled = (for inline v in args => v + v);\nunpack_type(T);",
+      "file": "parameter-packs-full.vy"
+    },
+    {
+      "index": 14,
+      "id": "extended-numerics",
+      "category": "language",
+      "title": "Alta precisão e valores numéricos estendidos",
+      "en": "EXTENDED NUMERICS",
+      "lead": "De números inteiros de 1 bit a f128, números inteiros grandes e números racionais exatos, um sistema de tipo cobre todos eles.",
+      "points": [
+        "**Inteiro Grande**: Qualquer número inteiro de precisão ultrapassa o limite superior da largura fixa, atendendo às necessidades de criptografia, cálculo científico e contagem precisa.",
+        "**Ponto flutuante estendido**: `f128` Com manipulação de texto de ponto flutuante com precisão decimal, a entrada decimal de alta precisão não é arredondada acidentalmente.",
+        "**Formatação de ida e volta mais curta**: certifique-se de que \"a leitura seja igual à escrita\" e que a serialização do texto não perca a precisão numérica.",
+        "**Colaboração entre camada numérica e camada de tipo**: largura de 1/2/4 bit, `u256`, `f128`, números inteiros grandes e números racionais exatos compartilham um sistema de tipo unificado."
+      ],
+      "tags": [
+        "número inteiro grande",
+        "f128",
+        "Decimal exato",
+        "Viagem de ida e volta mais curta"
+      ],
+      "accent": "mint",
+      "code": "let ratio: f128 = 0.1f128;   // 十进制精确浮点文本\n\nfn bit_packing() {\n    let flags: u4 = 15;\n    let small: i2 = -2;\n    let wide: u256 = (1u256 << 128) + 1u256;   // 后缀定宽，宽度变化显式可见\n}",
+      "file": "numerics.vy"
+    },
+    {
+      "index": 15,
+      "id": "project-engineering",
+      "category": "engineering",
+      "title": "Engenharia e Organização de Projetos",
+      "en": "MODULES, VERSIONS & TOOLCHAIN",
+      "lead": "De scripts de arquivo único a espaços de trabalho de vários pacotes, há respostas institucionais para visibilidade, versões de idiomas e confiança de dependência.",
+      "points": [
+        "**Modelo de cinco unidades**: `workspace` / `package` / `mod` / `interface` / `artifact` com camadas transparentes.",
+        "**Visibilidade de três estados**: `priv` (subárvore do módulo) / Padrão (no pacote) / `pub` (fora do pacote).",
+        "**Instrução de versão regional**: `#[lang_version]` e `#[require_dep]` declaram a versão do idioma e autorização de dependência módulo por módulo. O comportamento da série antiga está congelado e as atualizações podem coexistir com segurança.",
+        "**Cadeia de ferramentas completa**: `vyc check/run/exe/test/parse/expand/asm` e `vy build`; cobertura de gerenciamento de dependências adicionar/atualizar/desatualizado/auditoria/sbom/confiança/abi-diff; suporta compilações interpretáveis (`--explain`/`--reproduce`/`--matrix`), estrutura de teste integrada e verificação diferencial de implementação dupla.",
+        "**Anotação do ciclo de vida**: Ciclo de vida nomeado e vidas úteis estão disponíveis, prioridade de inferência, anotação zero é o padrão; o polimorfismo de ordem superior suporta instanciação de call point."
+      ],
+      "tags": [
+        "priv / pub",
+        "#[lang_version]",
+        "usar sistema de identidade",
+        "--reproduce",
+        "#[test]"
+      ],
+      "accent": "blue",
+      "code": "mod a, b, c;\npriv fn secret() -> i64 { 1 }\nuse vooying/geom;\nuse ~geom_legacy as legacy;\n\n#[lang_version(\"0.18.0\")]\n#[require_dep(\"vooying/geom@>= 1.0.0, < 2.0.0\")]\nmod compat {}\n\nfn f<'a>(x: &'a mut T) -> &'a T;\nfn g(s: str) -> str { s }\n\n#[test]\nfn divmod_works() {\n    let q, r = divmod(17, 5);\n    assert(q == 3 && r == 2);\n}",
+      "file": "engineering.vy"
+    },
+    {
+      "index": 16,
+      "id": "stdlib-ecosystem",
+      "category": "engineering",
+      "title": "Biblioteca padrão, ecologia e incorporação estática",
+      "en": "CORE, ALLOC, STD & EMBEDDING",
+      "lead": "O domínio da biblioteca de três arquivos pode ser importado e usado imediatamente, a semântica da API é unificada e a implantação pode ser convergida em um único arquivo.",
+      "points": [
+        "**Domínio de biblioteca de três níveis**: `core` (sem superfície básica de alocação) / `alloc` (Vec, iterador, Deque, HashMap e outros contêineres de alocação) / `std` (superfície padrão completa), pronto para uso com importação zero.",
+        "**Conjunto de bibliotecas oficiais e ecologia**: O conjunto de bibliotecas oficiais pré-instaladas `vykit` se desenvolve em paralelo com o namespace ecológico, e a biblioteca geral segue uma biblioteca, um projeto, uma lista.",
+        "**disciplina de alinhamento padrão**: A nomenclatura, assinatura e forma de retorno da API da biblioteca seguem especificações semânticas unificadas, e a posição de falha rápida é bem documentada.",
+        "**Incorporação de recursos estáticos**: durante a compilação, os ativos binários são incorporados ao produto como constantes digitadas e implantados em um único arquivo."
+      ],
+      "tags": [
+        "core / alloc / std",
+        "vykit",
+        "HashMap",
+        "embed_file"
+      ],
+      "accent": "mint",
+      "code": "fn build_index() {\n    let mut scores = HashMap::<str, i64>::new(); // 容器零导入即用\n    scores.insert(\"vylang\", 1);\n\n    let manifest = embed_file(\"vy.toml\");       // 编译期嵌入产物\n    println(manifest);\n}",
+      "file": "stdlib.vy"
+    },
+    {
+      "index": 17,
+      "id": "embedded-lowlevel",
+      "category": "memory",
+      "title": "Capacidades incorporadas e subjacentes",
+      "en": "LOW-LEVEL & TRUSTED BOUNDARIES",
+      "lead": "As primitivas inseguras são reservadas para cenários onde são realmente necessárias e são estritamente restritas dentro de limites explícitos.",
+      "points": [
+        "**As primitivas subjacentes estão completas**: Suporta montagem em linha `asm`, leitura e gravação voláteis e primitivas de ponteiro bruto.",
+        "**Limite do bloco `trusted`**: os recursos inseguros são explicitamente anotados e confinados dentro do limite, e o código seguro não depende de detalhes de implementação interna do limite.",
+        "**Espectro completo de itens estáticos**: escalares, agregações, enumerações, valores de função e `dyn` podem ser usados como itens estáticos para inicializar deterministicamente toda a definição da cadeia."
+      ],
+      "tags": [
+        "trusted",
+        "asm",
+        "read_volatile",
+        "ponteiro nu",
+        "itens estáticos"
+      ],
+      "accent": "pink",
+      "code": "trusted {\n    let v = ptr::read_volatile(p);\n    asm(\"nop\");\n}\n\nstatic MODE: u32 = 3;\nstatic HANDLER: fn(i64) -> i64 = identity;\n\nfn identity(x: i64) -> i64 { x }",
+      "file": "lowlevel.vy"
+    },
+    {
+      "index": 18,
+      "id": "cross-language-interface",
+      "category": "memory",
+      "title": "Interface entre idiomas",
+      "en": "CROSS-LANGUAGE INTERFACE",
+      "lead": "Estabeleça limites controlados com a linguagem externa e o mundo binário, e a propriedade será explicitamente declarada na assinatura.",
+      "points": [
+        "**Construtor de propriedade de limite**: o construtor de tipo de contexto de contrato `borrow` / `owned` descreve explicitamente o empréstimo internacional e o relacionamento próprio.",
+        "**Declaração de domínio de interface externa**: `vit mod` declara o domínio de interface externa, com foco na descrição de estruturas, enumerações e assinaturas de funções externas.",
+        "**Perceba a exposição e a intermodulação bidirecional**: `provide` expõe essa implementação de linguagem, e o modelo do produto suporta intermodulação, para que o controle transfronteiriço não fique fora de controle e a semântica de propriedade não seja ambígua."
+      ],
+      "tags": [
+        "vit mod",
+        "borrow<T>",
+        "owned<T>",
+        "provide"
+      ],
+      "accent": "violet",
+      "code": "vit mod demo.math {\n    struct Vec2 { x: f64, y: f64 }\n\n    fn scale(v: Vec2, k: f64) -> Vec2;\n    fn batch(values: borrow<[i64]>) -> owned<[i64]>;\n    fn reject(text: borrow<str>) -> owned<str>;\n}",
+      "file": "interface.vy",
+      "note": "O domínio da interface é uma representação da forma de design alvo; o escopo específico disponível e a sintaxe da interface entre idiomas estão sujeitos ao documento oficial de sintaxe."
+    },
+    {
+      "index": 19,
+      "id": "capability-security",
+      "category": "memory",
+      "title": "Registro de capacidade e arquitetura de segurança",
+      "en": "CAPABILITIES & TRUST CHAIN",
+      "lead": "Os recursos de privilégio são concedidos explicitamente, o domínio de execução é dividido com privilégios mínimos e é construída uma cadeia de confiança que se estende até as credenciais do produto.",
+      "points": [
+        "**Registro de recursos**: recursos privilegiados, como arquivos, redes e configurações de executores, são explicitamente registrados e concedidos, e as permissões são auditáveis.",
+        "**Organização de execução com privilégio mínimo**: o domínio de execução divide o plano central e o plano estendido de acordo com o privilégio mínimo, reduzindo a concentração de autoridade de ponto único.",
+        "**Construção segura e cadeia de confiança**: Crie identidade, cadeia de confiança e certificado de confiança do produto na cadeia de ferramentas, e a origem e o processo de construção podem ser verificados."
+      ],
+      "tags": [
+        "Cadastro de Competências",
+        "menor privilégio",
+        "construir identidade",
+        "certificado de confiança"
+      ],
+      "accent": "cyan",
+      "flow": [
+        "Registro explícito de capacidades",
+        "concessão de privilégio mínimo",
+        "Aplicar isolamento de domínio",
+        "Certificado de Confiança do Produto"
+      ]
+    },
+    {
+      "index": 20,
+      "id": "self-hosting-consistency",
+      "category": "engineering",
+      "title": "Bootstrapping e consistência de execução",
+      "en": "SELF-HOSTING & CONSISTENCY",
+      "lead": "Escreva você mesmo com vylang; a interpretação e execução durante o desenvolvimento e o comportamento de compilação nativa durante o lançamento não serão alterados.",
+      "points": [
+        "**Front-end auto-hospedado**: O lexicalizador, o analisador e o verificador são escritos no próprio vy, e a diferença de bootstrap verifica continuamente a consistência - a expressividade da linguagem é continuamente comprovada \"usando-a para escrever a si mesma\".",
+        "**Interpretado e nativo têm a mesma semântica**: A execução interpretada e a compilação nativa carregam a mesma semântica, com consistência byte a byte como critério de aceitação.",
+        "**Sem desvios do desenvolvimento até o lançamento**: aproveite a rápida iteração de interpretação durante o período de desenvolvimento e gere binários nativos durante o período de lançamento, com semântica consistente."
+      ],
+      "tags": [
+        "auto-hospedado",
+        "Diferença de inicialização",
+        "consistência byte por byte",
+        "binário nativo"
+      ],
+      "accent": "blue",
+      "code": "# 同一源文件，两种执行路径\nvyc run pipeline.vy\nvyc exe pipeline.vy\n./pipeline > native.out\nvyc run pipeline.vy > interpreted.out\ncmp native.out interpreted.out",
+      "file": "consistency.sh"
+    },
+    {
+      "index": 21,
+      "id": "diagnostics-ai",
+      "category": "engineering",
+      "title": "Diagnóstico e colaboração de IA",
+      "en": "ACTIONABLE DIAGNOSTICS & AI",
+      "lead": "Os códigos de erro são precisos ao nível das regras e as conclusões do compilador são entregues a ferramentas externas e à IA de uma forma estruturada.",
+      "points": [
+        "**Sistema de diagnóstico de código de erro**: O diagnóstico é dividido em números unificados. Cada código de erro corresponde a uma regra linguística precisa e é acompanhado de instruções de reparação; o local do erro aponta para o ponto de definição e não para o ponto de instanciação - o diagnóstico é o documento.",
+        "**Resumo semântico legível por máquina**: gera uma visualização explicativa dedicada de resumo semântico, fechamento e análise de chamada, que pode ser analisada diretamente por ferramentas externas.",
+        "**Interface sistemática da máquina**: cobrindo sessão, contexto, evidência, área de impacto, recuperação e estatísticas, permitindo que ferramentas de IA e construção consumam conclusões do compilador de forma estruturada."
+      ],
+      "tags": [
+        "segmento de código de erro",
+        "posicionamento na definição",
+        "vyc explain",
+        "saída legível por máquina"
+      ],
+      "accent": "violet",
+      "code": "# 人类可读诊断与机器可读分析输出\nvyc check src/main.vy\nvyc explain closure foo.vy\nvyc explain closure foo.vy --output-format=json",
+      "file": "diagnostics.sh"
+    }
+  ],
+  "advantages": [
+    {
+      "index": 1,
+      "title": "Retorno de vários valores de primeira classe + resultado de várias cargas úteis",
+      "description": "O código do modelo de parâmetro é substituído diretamente pela forma nativa da linguagem.",
+      "tag": "CONTROL FLOW",
+      "accent": "cyan"
+    },
+    {
+      "index": 2,
+      "title": "Tipo de refinamento + sistema de prova",
+      "description": "Os intervalos de valores são restritos a tipos, comprovadamente verificados com eliminação de custo zero e podem ser estritamente controlados.",
+      "tag": "PROOF",
+      "accent": "mint"
+    },
+    {
+      "index": 3,
+      "title": "Integração contratual de quatro eixos",
+      "description": "Comportamento, uso, desempenho e erros são todos protocolizados e os desvios da interface são revelados em tempo de compilação.",
+      "tag": "CONTRACT",
+      "accent": "violet"
+    },
+    {
+      "index": 4,
+      "title": "Efeitos explícitos",
+      "description": "Os efeitos colaterais são visíveis na assinatura, as restrições de limite superior do efeito são implementadas e as semânticas assíncronas, de registro e de cancelamento são unificadas.",
+      "tag": "EFFECTS",
+      "accent": "pink"
+    },
+    {
+      "index": 5,
+      "title": "Especialização impl genérica",
+      "description": "O mais específico vence + Fallback automático para métodos ausentes, e as regras de distribuição são claras e previsíveis.",
+      "tag": "GENERICS",
+      "accent": "blue"
+    },
+    {
+      "index": 6,
+      "title": "Memória de terceiro nível + destruição determinística",
+      "description": "O momento da destruição é determinado, a estratégia de memória é selecionada de acordo com o cenário e os padrões de segurança permanecem inalterados.",
+      "tag": "MEMORY",
+      "accent": "cyan"
+    },
+    {
+      "index": 7,
+      "title": "Executor declarativo + execução verificável",
+      "description": "A topologia de simultaneidade é um texto de programa digitado e a cadeia de evidências pode ser revisada e resistente a violações.",
+      "tag": "CONCURRENCY",
+      "accent": "violet"
+    },
+    {
+      "index": 8,
+      "title": "Sistema de tipo de pacote de parâmetros",
+      "description": "A programação numérica genérica torna-se um cidadão de primeira classe, e o encaminhamento, a indexação e a derivação estão conectados.",
+      "tag": "TYPE SYSTEM",
+      "accent": "blue"
+    },
+    {
+      "index": 9,
+      "title": "Sistema de verificação e evidência",
+      "description": "Verificação parcial, derivação de implicações contratuais, certificados e raiz de confiança tornam a correção portátil e auditável.",
+      "tag": "EVIDENCE",
+      "accent": "mint"
+    },
+    {
+      "index": 10,
+      "title": "SIMD/GPU/domínio de assunto integrado",
+      "description": "Vetores, funções do kernel, contabilidade de unidades e valores exatos fazem parte da linguagem.",
+      "tag": "COMPUTE",
+      "accent": "pink"
+    },
+    {
+      "index": 11,
+      "title": "Cobertura numérica de espectro total",
+      "description": "Inteiros de 1 bit até f128, inteiros grandes, números racionais exatos, cobertos por um sistema de tipo único.",
+      "tag": "NUMERICS",
+      "accent": "cyan"
+    },
+    {
+      "index": 12,
+      "title": "Mecanismo de versão regional",
+      "description": "A evolução da linguagem e o código existente coexistem com segurança no mesmo projeto.",
+      "tag": "EVOLUTION",
+      "accent": "blue"
+    },
+    {
+      "index": 13,
+      "title": "Caminhos de execução duplos são consistentes + auto-hospedagem",
+      "description": "Os comportamentos de desenvolvimento e produção não mudam e a expressividade é continuamente verificada por bootstrapping.",
+      "tag": "SELF-HOSTING",
+      "accent": "mint"
+    },
+    {
+      "index": 14,
+      "title": "Controlado além das fronteiras do idioma",
+      "description": "A propriedade transfronteiriça é explicitamente declarada e a intermodulação tem um modelo de produto claro.",
+      "tag": "INTERFACE",
+      "accent": "violet"
+    },
+    {
+      "index": 15,
+      "title": "Diagnóstico como documentação + colaboração de IA",
+      "description": "Os códigos de erro são precisos no nível da regra e a saída do protocolo da máquina permite que ferramentas e IA estruturem as conclusões de consumo.",
+      "tag": "TOOLING & AI",
+      "accent": "pink"
+    },
+    {
+      "index": 16,
+      "title": "Competência e confiança construídas",
+      "description": "O registro de capacidade, a criação de segurança e as credenciais de confiança do produto tornam-se parte da cadeia de ferramentas.",
+      "tag": "TRUST",
+      "accent": "cyan"
+    }
+  ]
+}

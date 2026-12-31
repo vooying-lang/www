@@ -1,45 +1,91 @@
 <div class="docs-page docs-home-page section-pad">
   @if (loading()) {
-    <div class="flat-doc-loading docs-page-loading"><span></span><p>正在准备学习路径…</p></div>
+    <div class="flat-doc-loading docs-page-loading">
+      <span></span>
+      <p>{{ t('docsCenter.loading') }}</p>
+    </div>
   } @else {
     <header class="docs-hero docs-home-hero">
-      <div><p class="eyebrow">vooying-lang / LEARNING CENTER</p><h1>文档</h1><p>选择适合当前阶段的学习路径。每个难度都有独立的教程体系，从第一行代码到语言内部的完整世界。</p></div>
-      <div class="docs-count"><strong>03</strong><span>独立路径<br />各自深入</span></div>
+      <div>
+        <p class="eyebrow">{{ home().eyebrow }}</p>
+        <h1>{{ home().title }}</h1>
+        <p>{{ home().description }}</p>
+      </div>
+      <div class="docs-count">
+        <strong>{{ levels().length.toString().padStart(2, '0') }}</strong
+        ><span>{{ home().countLabel }}<br />{{ home().countHint }}</span>
+      </div>
     </header>
 
     @if (error()) {
-      <div class="grammar-error"><p class="eyebrow">GUIDES UNAVAILABLE</p><h2>暂时无法读取教程</h2><p>{{ error() }}</p><button type="button" (click)="retry()">重新读取</button></div>
+      <div class="grammar-error">
+        <p class="eyebrow">GUIDES UNAVAILABLE</p>
+        <h2>{{ t('docsCenter.errorTitle') }}</h2>
+        <p>{{ error() }}</p>
+        <button type="button" (click)="retry()">{{ t('docsCenter.retry') }}</button>
+      </div>
     } @else {
-      <main class="docs-level-grid" aria-label="选择学习难度">
+      <main class="docs-level-grid" [attr.aria-label]="t('docsCenter.levelsAria')">
         @for (level of levels(); track level.id) {
-          <a class="docs-level-card docs-level-{{ level.id }}" [routerLink]="['/docs', level.id, level.docs[0].id]">
-            <div class="docs-level-card-top"><span>{{ level.eyebrow }}</span><i>0{{ $index + 1 }}</i></div>
-            <div class="docs-level-card-title"><span>{{ level.name }}</span><h2>{{ level.title }}</h2></div>
+          <a
+            class="docs-level-card docs-level-{{ level.id }}"
+            [routerLink]="['/docs', level.id, level.docs[0].id]"
+          >
+            <div class="docs-level-card-top">
+              <span>{{ level.eyebrow }}</span
+              ><i>0{{ $index + 1 }}</i>
+            </div>
+            <div class="docs-level-card-title">
+              <span>{{ level.name }}</span>
+              <h2>{{ level.title }}</h2>
+            </div>
             <p class="docs-level-card-description">{{ level.description }}</p>
-            <blockquote class="docs-level-card-poem"><p>{{ level.poem }}</p></blockquote>
-            <div class="docs-level-card-footer"><span>{{ level.docs.length }} 篇独立教程</span><strong>进入{{ level.name }} <i>↗</i></strong></div>
+            <blockquote class="docs-level-card-poem">
+              <p>{{ level.poem }}</p>
+            </blockquote>
+            <div class="docs-level-card-footer">
+              <span>{{ t('docsCenter.guideCount', { count: level.docs.length }) }}</span
+              ><strong>{{ t('docsCenter.enterLevel', { name: level.name }) }} <i>↗</i></strong>
+            </div>
           </a>
         }
       </main>
 
       <section class="docs-resource-section" aria-labelledby="reference-manuals-title">
-        <header class="docs-resource-header"><p class="eyebrow">REFERENCE MANUALS</p><h2 id="reference-manuals-title">参考手册</h2><p>从语言规则到工具命令，快速找到需要查阅的资料。</p></header>
+        <header class="docs-resource-header">
+          <p class="eyebrow">{{ home().referenceEyebrow }}</p>
+          <h2 id="reference-manuals-title">{{ home().referenceTitle }}</h2>
+          <p>{{ home().referenceDescription }}</p>
+        </header>
         <div class="docs-resource-grid">
-          @for (item of referenceLinks; track item.title) {
-            <a class="docs-level-card docs-resource-card" [routerLink]="item.route"><div class="docs-resource-card-top"><span>REFERENCE</span><i>↗</i></div><h3>{{ item.title }}</h3><p>{{ item.description }}</p></a>
+          @for (item of referenceLinks(); track item.title) {
+            <a class="docs-level-card docs-resource-card" [routerLink]="item.route"
+              ><div class="docs-resource-card-top"><span>REFERENCE</span><i>↗</i></div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p></a
+            >
           }
         </div>
       </section>
 
-      <section class="docs-resource-section docs-application-section" aria-labelledby="application-guides-title">
-        <header class="docs-resource-header"><p class="eyebrow">APPLICATION GUIDES</p><h2 id="application-guides-title">在应用领域中点亮您的技能树</h2></header>
+      <section
+        class="docs-resource-section docs-application-section"
+        aria-labelledby="application-guides-title"
+      >
+        <header class="docs-resource-header">
+          <p class="eyebrow">{{ home().applicationEyebrow }}</p>
+          <h2 id="application-guides-title">{{ home().applicationTitle }}</h2>
+        </header>
         <div class="docs-resource-grid">
-          @for (item of applicationLinks; track item.title) {
-            <a class="docs-level-card docs-resource-card" [routerLink]="item.route"><div class="docs-resource-card-top"><span>APPLICATION</span><i>↗</i></div><h3>{{ item.title }}</h3><p>{{ item.description }}</p></a>
+          @for (item of applicationLinks(); track item.title) {
+            <a class="docs-level-card docs-resource-card" [routerLink]="item.route"
+              ><div class="docs-resource-card-top"><span>APPLICATION</span><i>↗</i></div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p></a
+            >
           }
         </div>
       </section>
-
     }
   }
 </div>

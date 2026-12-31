@@ -10,7 +10,8 @@
     "build": "ng build",
     "content:export": "node tools/export-content.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "i18n:translate": "node tools/translate-content.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

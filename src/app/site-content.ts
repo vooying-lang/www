@@ -1,4 +1,4 @@
-import { CodeExample, DocLevel, FaqItem, MemoryMode, ToolCommand, CODE_EXAMPLES, DOC_LEVELS, DOC_MANUAL_LEVELS, FAQS, MEMORY_MODES, TOOL_COMMANDS } from './content';
+import { CodeExample, DocsHome, MemoryMode, CODE_EXAMPLES, MEMORY_MODES } from './content';
 
 export interface CustomPage {
   slug: string;
@@ -20,13 +20,22 @@ export interface SiteContent {
   version: 1;
   examples: CodeExample[];
   memoryModes: MemoryMode[];
-  tools: ToolCommand[];
-  docLevels: DocLevel[];
-  manualLevels: DocLevel[];
-  faqs: FaqItem[];
   pages: CustomPage[];
   pageContents: LandingPageContent[];
 }
+
+export const DEFAULT_DOCS_HOME: DocsHome = {
+  eyebrow: 'vooying-lang / LEARNING CENTER',
+  title: '文档',
+  description: '',
+  countLabel: '独立路径',
+  countHint: '各自深入',
+  referenceEyebrow: 'REFERENCE MANUALS',
+  referenceTitle: '参考手册',
+  referenceDescription: '',
+  applicationEyebrow: 'APPLICATION GUIDES',
+  applicationTitle: '',
+};
 
 export const DEFAULT_PAGE_CONTENTS: LandingPageContent[] = [
   { id: 'home', name: '首页', title: '系统编程的', accent: '下一种可能。', subtitle: '安全不是附加检查，性能不是事后补偿。vylang 将现代类型、三档内存管理与原生编译管线融为一体，为下一代系统软件提供清晰而强大的表达。', file: 'content/pages/home.md' },
@@ -35,7 +44,6 @@ export const DEFAULT_PAGE_CONTENTS: LandingPageContent[] = [
   { id: 'memory', name: '内存管理', title: '一种安全模型。', accent: '三种内存策略。', subtitle: '场景不同，回收策略可以不同；安全标准，从不改变。点击档位，查看每种策略的工作方式。', file: 'content/pages/memory.md' },
   { id: 'concurrency', name: '并发模型', title: '百万任务之前，', accent: '先让每一步清晰。', subtitle: '统一的无栈协程模型，让任务启动、挂起、等待与取消都有明确语义。默认推荐消息传递，也为性能敏感场景保留共享内存同步原语。', file: 'content/pages/concurrency.md' },
   { id: 'compiler', name: '编译器', title: '每一层，', accent: '都掌握在自己手中。', subtitle: '语言与编译器协同设计，不让历史包袱决定未来。每一阶段都有清晰边界，每一次变换都有据可查。', file: 'content/pages/compiler.md' },
-  { id: 'tooling', name: '工具链', title: '从想法到产物，', accent: '一条工具链。', subtitle: '轻量探索与完整工程不必二选一。点击命令，了解每个工具在整个工作流中的位置。', file: 'content/pages/tooling.md' },
   { id: 'roadmap', name: '演进路线', title: '今天的工程，', accent: '明天的语言生态。', subtitle: '路线图不是发布日期承诺，而是架构演进方向。每一步都以完整测试与差分验证为验收标准。', file: 'content/pages/roadmap.md' },
 ];
 
@@ -43,24 +51,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   version: 1,
   examples: CODE_EXAMPLES,
   memoryModes: MEMORY_MODES,
-  tools: TOOL_COMMANDS,
-  docLevels: DOC_LEVELS.map((level) => ({
-    ...level,
-    docs: level.docs.map((doc) => ({
-      ...doc,
-      body: undefined,
-      published: true,
-    })),
-  })),
-  manualLevels: DOC_MANUAL_LEVELS.map((level) => ({
-    ...level,
-    docs: level.docs.map((doc) => ({
-      ...doc,
-      body: undefined,
-      published: true,
-    })),
-  })),
-  faqs: FAQS,
   pages: [
     {
       slug: 'about',

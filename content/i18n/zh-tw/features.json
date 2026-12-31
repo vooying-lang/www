@@ -1,0 +1,817 @@
+{
+  "categories": [
+    {
+      "id": "all",
+      "label": "全部領域",
+      "shortLabel": "全部"
+    },
+    {
+      "id": "language",
+      "label": "語言與型別",
+      "shortLabel": "類型"
+    },
+    {
+      "id": "memory",
+      "label": "記憶體與安全",
+      "shortLabel": "記憶體"
+    },
+    {
+      "id": "verification",
+      "label": "契約與驗證",
+      "shortLabel": "驗證"
+    },
+    {
+      "id": "compute",
+      "label": "並行與計算",
+      "shortLabel": "計算"
+    },
+    {
+      "id": "engineering",
+      "label": "工程實踐",
+      "shortLabel": "工程"
+    }
+  ],
+  "pillars": [
+    {
+      "icon": "shield",
+      "en": "SAFETY BY DEFAULT",
+      "title": "安全為預設",
+      "description": "安全代碼不存在懸垂存取、越界、釋放後使用、未初始化讀取與資料競爭。由型別檢查、借用檢查、所有權與記憶體管理共同承載，效能與安全的取捨走明確參數檔。",
+      "keywords": [
+        "所有權",
+        "借用檢查",
+        "無數據競爭"
+      ],
+      "accent": "cyan",
+      "span": "wide"
+    },
+    {
+      "icon": "bolt",
+      "en": "ZERO OVERHEAD",
+      "title": "性能極致",
+      "description": "運作效能、產物體積與資源佔用以同語意最優實現為錨定基準，「零開銷」貫穿設計始終。",
+      "keywords": [
+        "零開銷抽象",
+        "原生執行"
+      ],
+      "accent": "violet",
+      "span": "wide"
+    },
+    {
+      "icon": "stack",
+      "en": "FULLY SELF-CONTAINED",
+      "title": "全端自研自給",
+      "description": "編譯器全管線自研、零第三方依賴；產物與運行時不依賴第三方後端、啟動程式碼或運行時，啟動、調度與記憶體管理均為自研實現。",
+      "keywords": [
+        "零第三方依賴",
+        "原生二進位"
+      ],
+      "accent": "blue",
+      "span": "wide"
+    },
+    {
+      "icon": "certificate",
+      "en": "PROVABLE & AUDITABLE",
+      "title": "可證明、可驗證",
+      "description": "從精化類型到證據證書，正確性不是“測過就算”，而是可攜帶、可複核的。",
+      "keywords": [
+        "精化類型",
+        "證據證書"
+      ],
+      "accent": "mint",
+      "span": "half"
+    },
+    {
+      "icon": "spark",
+      "en": "COHERENT SYNTAX",
+      "title": "文法優雅",
+      "description": "`fn` / `let mut` / `struct` / `enum` / `match` / `impl` 與所有權、move 語意形成一致自洽的心智模型，一屏可讀、概念可預期。",
+      "keywords": [
+        "一致性心智模型",
+        "一螢幕可讀"
+      ],
+      "accent": "pink",
+      "span": "half"
+    }
+  ],
+  "spotlights": [
+    {
+      "domainIndex": 2,
+      "kicker": "SIGNATURE 01 / MULTI-VALUE",
+      "title": "傳回值，不必先打包再拆包。",
+      "description": "一等多值返回與 Result 多成功載荷協同工作：按名返回、選位重排、多結果 match，以及 `?` 按成功包元數展開，都在語言原生結構中完成。",
+      "highlights": [
+        "按名亂序 return",
+        "`.result(1, 0)` 選位重排",
+        "`Result<T, U, E>` 多載重",
+        "泛型多值 `-> T, T`"
+      ],
+      "code": "fn divmod(a: i64, b: i64) -> (q: i64, r: i64) {\n    return r = a % b, q = a / b;   // 按名乱序，提交按签名位序\n}\n\nfn parse_pair(s: str) -> Result<i64, usize, str>;\n\nfn demo(input: str) -> Result<i64> {\n    let q, r = divmod(100, 7);\n    let value, consumed = parse_pair(input)?; // ? 按成功包元数展开\n\n    match divmod(q, r) {\n        next, 0 if next > 0 => Ok(next * 100),\n        _, rem => Ok(rem),\n    }\n}",
+      "file": "multi-value.vy",
+      "accent": "cyan"
+    },
+    {
+      "domainIndex": 5,
+      "kicker": "SIGNATURE 02 / REFINEMENT",
+      "title": "讓值域約束，寫入型別本身。",
+      "description": "類型不僅描述資料形狀，還描述它滿足的條件。可證明的邊界檢查在編譯期消去，也可以用 `#[prove]` 開啟嚴格證明門。",
+      "highlights": [
+        "`where self in 0..=100`",
+        "分支條件編譯期傳播",
+        "可證檢查零運轉期開銷",
+        "`#[prove]` 嚴格證明門"
+      ],
+      "code": "type Pos = i64 where self > 0;\ntype Pct = i64 where self in 0..=100;\n\nfn scale(x: i64 where x > 0, pct: Pct) -> i64 {\n    x * pct / 100\n}\n\nfn demo(x: i64) -> i64 {\n    if x > 0 {\n        let p: Pos = x;      // 编译期证明，无运行期检查\n        return scale(p, 85);\n    }\n    0\n}\n\n#[prove]\nfn certified_div(a: i64, b: i64 where b != 0) -> i64 {\n    a / b\n}",
+      "file": "refinement.vy",
+      "accent": "mint"
+    },
+    {
+      "domainIndex": 6,
+      "kicker": "SIGNATURE 03 / CONTRACTS",
+      "title": "行為、使用、效能與錯誤，皆為協定。",
+      "description": "契約是語言級協議。前置條件只能減少、後置條件只能增強；呼叫節奏與效能意圖寫入聲明，由實作兌現，而不是停留在註解裡。",
+      "highlights": [
+        "前置減少 / 後置增強",
+        "`repeat self` 使用契約",
+        "`exactly_once` 資源語意",
+        "性能意圖可核驗"
+      ],
+      "code": "trait Parser {\n    #[requires(!s.is_empty())]\n    #[ensures(r => r.ok)]\n    fn parse(s: str) -> Result<i64, usize, str>;\n}\n\ncontract Cache::get { repeat self; }\ncontract Session::close { consume self; exactly_once; }\n\ncontract performance fold_perf {\n    direct f;\n    inline f;\n    no_alloc f.environment;\n}\n\ncontract par_map { share f across workers; }",
+      "file": "contracts.vy",
+      "accent": "violet"
+    },
+    {
+      "domainIndex": 3,
+      "kicker": "SIGNATURE 04 / MEMORY",
+      "title": "從全自動回收，到完全無 GC。",
+      "description": "同一語言涵蓋三檔記憶體策略，源碼語意保持一致；確定性析構讓資源釋放時機可預期，共享資料與緊湊位元佈局各得其所。",
+      "highlights": [
+        "auto：證明驅動回收",
+        "explicit：儘早確定釋放",
+        "off：零 GC 資源預算",
+        "塊尾確定性析構"
+      ],
+      "code": "scope {\n    let f = File::open(\"data.txt\");\n    // 离开 scope 时自动析构，释放时机确定\n}   // 资源早释放也可用 arena 限定生命周期\n\nenum List {\n    Nil,\n    Cons(i64, Box<List>),\n}\n\nlet r = Rc::new(List::Nil);\nlet w = r.downgrade();\nmatch w.upgrade() {\n    Some(h) => println(\"alive\"),\n    None => println(\"released\"),\n}\n\nlet packed: u4 = 15;   // 子位宽标量打包存储",
+      "file": "memory-modes.vy",
+      "accent": "blue"
+    },
+    {
+      "domainIndex": 7,
+      "kicker": "SIGNATURE 05 / EFFECTS",
+      "title": "副作用寫在簽名上，不再藏在實作裡。",
+      "description": "效果行是函數類型身分的一部分。介面聲明效果上界，實作只能收斂；async 與效果語意共享同一套取消、清理與日誌機制。",
+      "highlights": [
+        "`with {Log, Async}` 效果行",
+        "impl 效果 ⊆ trait 上界",
+        "`async fn` 等價 `with {Async}`",
+        "逆創建序失敗清理"
+      ],
+      "code": "fn handler(x: i64) -> i64 with {Async} {\n    x + 1\n}\n\ntrait Service {\n    fn handle(req: Req) -> Resp with {Log, Async};\n    // impl 的实际效果 ⊆ trait 声明\n}\n\nfn main() {\n    let fns: [async fn(i64) -> i64] = [handler];\n    let _ = fns[0];\n}",
+      "file": "effects.vy",
+      "accent": "pink"
+    },
+    {
+      "domainIndex": 13,
+      "kicker": "SIGNATURE 06 / PARAMETER PACKS",
+      "title": "元數編程，成為一等公民。",
+      "description": "參數包貫穿類型層與值層：任意元數轉發、類型級索引與算術、餘量綁定、編譯期過濾推導式與類型反射，一套語法貫通。",
+      "highlights": [
+        "`Ts...` 任意元數展開",
+        "`Ts[Ts.len() - 1]` 索引",
+        "`let (head, tail...)` 餘裕綁定",
+        "推導式編譯期過濾"
+      ],
+      "code": "fn apply<R, ...Ts>(f: fn(Ts...) -> R, ...args: Ts) -> R {\n    f(args...)\n}\n\nfn first<Ts...>(args...: Ts...) -> Ts[0] {\n    args[0]\n}\n\nfn nth<const I: usize, Ts...>(args...: Ts...) -> Ts[I] {\n    args[I]\n}\n\nfn tail<Ts...>(args...: Ts...) -> (for T, i in Ts if i > 0 => T)...;\n\nfn demo() {\n    let a = first(42, true);\n    let (head, rest...) = (1, 2, 3);\n    let doubled = (for inline v in rest => v + v);\n}",
+      "file": "parameter-packs.vy",
+      "accent": "cyan"
+    }
+  ],
+  "spotlightLabels": [
+    "一等多值返回",
+    "精化類型與證明",
+    "四軸契約體系",
+    "三檔記憶體與析構",
+    "效應系統",
+    "參數包與元數"
+  ],
+  "domains": [
+    {
+      "index": 1,
+      "id": "language-fundamentals",
+      "category": "language",
+      "title": "基礎語言面",
+      "en": "LANGUAGE FUNDAMENTALS",
+      "lead": "寬度是類型的一部分；元組、字串、閉包與條件鏈構成輕盈的日常表達。",
+      "points": [
+        "**定宽类型模型**：整型 `i8..i256` / `u8..u256` / `usize` / `isize`（另有 1/2/4 位子位宽族），浮点 `f16` / `bf16` / `f32` / `f64` / `f128` 及 `f8` 低精度族——每个值的大小都是类型的一部分。",
+        "**字面量後綴定寬 + 自適應推斷**：`1u8`、`1.5f32`；無後綴依上下文推斷；任意進位、大整數與擴展浮點文字全譜支援。",
+        "**同寬運算**：跨寬度明確 `as`，寬度變化在程式碼內清晰可見。",
+        "**元組一等公民、`str` 共享句柄**：多分量取值廉價；字串拼接複製不消耗原值。",
+        "**閉包與統一可呼叫模型**：明確捕獲策略、函數值與高階函數一體承載。",
+        "**條件鏈**：`if let ... && ...`、`while let` 與 match 守衛鏈，綁定作用域明確。"
+      ],
+      "tags": [
+        "i256",
+        "f128",
+        "u4",
+        "元組",
+        "閉包",
+        "if let"
+      ],
+      "accent": "cyan",
+      "code": "fn divmod(a: i64, b: i64) -> (i64, i64) {\n    (a / b, a % b)\n}\n\nfn main() -> i64 {\n    let dm = divmod(17, 5);\n    let double = |x: i64| x * 2;\n    let t = \"prefix\" + \"suffix\";   // 拼接复制不消耗原字符串\n    match dm.0 {\n        0 => println(\"zero\"),\n        3 => println(\"three\"),\n        _ => println(\"other\"),\n    };\n    0\n}",
+      "file": "fundamentals.vy"
+    },
+    {
+      "index": 2,
+      "id": "multi-value-return",
+      "category": "language",
+      "title": "錯誤處理與多值返回",
+      "en": "MULTI-VALUE & RESULT",
+      "lead": "招牌能力：出參模板程式碼被語言原生形態直接取代。",
+      "points": [
+        "**`?` 運算子**：錯誤提前返回，零開銷；作用於多成功負載 `Result` 時按成功包元數展開。",
+        "**一等多值回傳**：匿名 / 命名 / 依名亂序、解構、選位元重排、多結果 `match`、閉包與泛型多值全鏈一致。",
+        "**Result 多重成功載重**：「值 + 已消耗長度」這類解析器形態直接成為語言原生結構。"
+      ],
+      "tags": [
+        "Result<T, U, E>",
+        "?",
+        ".result()",
+        "多結果 match"
+      ],
+      "accent": "cyan",
+      "code": "fn divmod(a: i64, b: i64) -> (q: i64, r: i64) {\n    return r = a % b, q = a / b;\n}\nlet q, r = divmod(100, 7);                 // 多值解构\nlet rr, qq = divmod(100, 7).result(1, 0);  // 选位重排\n\nmatch divmod(10, 2) {\n    q, r if r == 0 => q * 100,\n    _, r => r,\n}\n\nfn parse_pair(s: str) -> Result<i64, usize, str>;\nlet value, consumed = parse_pair(input)?;\n\nfn duplicate<T>(v: T) -> T, T { return v, v; }   // 泛型多值",
+      "file": "multi-value-full.vy"
+    },
+    {
+      "index": 3,
+      "id": "memory-management",
+      "category": "memory",
+      "title": "記憶體管理：三檔 GC 與確定性析構",
+      "en": "MEMORY & DETERMINISTIC DROP",
+      "lead": "涵蓋「全自動回收」到「完全無回收」的連續光譜，析構時機確定可預期。",
+      "points": [
+        "**auto 檔**：證明驅動，絕大多數記憶體零運行時開銷，兜底才回收。",
+        "**explicit 檔**：普通名確定性儘早釋放，GC 堆疊只裝真正共享的資料。",
+        "**off 檔**：完全無 GC，資源預算錨定本檔。",
+        "**確定性析構**：塊尾自動析構；`scope` / `arena` 可進一步限定生命週期、提前釋放資源。",
+        "**擁有與共享句柄**：`Box<T>` 讓遞歸型別自然可寫，`Rc` / `Weak` 與 `Gc<T>` / `GcCell<T>` 承載共享資料。",
+        "**位級緊湊與區域組織**：`u4` 等子位寬標量打包存儲，搭配 `BitSlice` 位切片、區域生命週期組織與區域級性能核算。"
+      ],
+      "tags": [
+        "auto / explicit / off",
+        "Box<T>",
+        "Rc / Weak",
+        "BitSlice",
+        "arena"
+      ],
+      "accent": "blue",
+      "flow": [
+        "auto · 證明驅動",
+        "explicit · 儘早釋放",
+        "off · 完全無 GC"
+      ],
+      "code": "scope {\n    let f = File::open(\"data.txt\");\n    // 块尾自动析构，时机确定\n}\n\nenum List { Nil, Cons(i64, Box<List>) }\n\nfn share() {\n    let r = Rc::new(42);\n    let w = r.downgrade();\n    match w.upgrade() {\n        Some(h) => println(\"shared\"),\n        None => println(\"dropped\"),\n    };\n}\n\nlet x: u4 = 15;   // 位级紧凑布局",
+      "file": "memory.vy"
+    },
+    {
+      "index": 4,
+      "id": "types-traits-dyn",
+      "category": "language",
+      "title": "類型系統：泛型、trait 與 dyn",
+      "en": "GENERICS, TRAITS & DYN",
+      "lead": "字段契約、特化派發與動態物件自由組合，抽象既有表達力也有清晰邊界。",
+      "points": [
+        "**泛型全譜**：函數 / 結構體 / 枚舉 / union / 預設實參 / 關聯類型 / trait 皆支援；表達式位顯式實參寫法統一，無二義。",
+        "**trait 系統**：supertrait 繼承（環帶診斷）、菱形繼承合法、關聯類型、trait 欄位宣告（欄位即契約，非儲存）、泛型 trait 別名、預設方法與欄位轉送。",
+        "**泛型 impl 特化**：更窄子集給出更具體實現，`refine impl` 讓最具體者勝出、缺失方法自動回退。",
+        "**`dyn` trait 对象**：单 / 多 trait 集、泛型 trait 对象、跨 trait 探测与转型、supertrait upcast、虚表字段读取、按值 self、`-> Self` 克隆、句柄化（`Rc` / `Arc` / `Gc<dyn T>` / `Weak<dyn T>`）与 static dyn。",
+        "**迭代器**：靜態協定 `next(&mut self) -> Option<T>`，組合子與 `for x in it` 全通。"
+      ],
+      "tags": [
+        "trait 字段",
+        "refine impl",
+        "dyn A + B",
+        "forward",
+        "關聯類型"
+      ],
+      "accent": "violet",
+      "code": "trait HasXY { x: i64; y: i64; }\nimpl HasXY for P2 {}\nfn area<T: HasXY>(t: T) -> i64 { t.x * t.y }\n\ntrait TextIo<T> = Reader<T> + Writer<T>;\nimpl Shape for Buffer { forward self.inner; }\n\nimpl<T> Show for Cell<T> { fn show(&self) {} }\nrefine impl Show for Cell<i64> { fn show(&self) {} }\n\nfn demo(rect: Rect, c: dyn A + B) {\n    let d: dyn Draw<i64> = rect;\n    d.draw();\n    let m: dyn A + B = c;\n    m.fa(); m.fb();\n    let a: dyn A = m;\n    match d as B { Some(ob) => ob.fb(), None => () }\n\n    let map = HashMap<i64, i64>::new();\n    for x in v.into_iter() { sum = sum + x; }\n}",
+      "file": "traits-dyn.vy"
+    },
+    {
+      "index": 5,
+      "id": "refinement-proofs",
+      "category": "language",
+      "title": "精化類型與證明系統",
+      "en": "REFINEMENT TYPES & PROOFS",
+      "lead": "值域約束寫入類型，可證明的檢查零成本消掉，也可嚴格門控。",
+      "points": [
+        "**值域即類型**：`type Pos = i64 where self > 0` 讓類型同時描述「是什麼」與「滿足什麼」。",
+        "**邊界統一檢查**：別名與函數參數上的 `where` 約束在賦值、呼叫與返回邊界一致核驗。",
+        "**證明驅動消去**：區間證明器把可證的檢查在編譯期消掉，不產生運行期檢查代碼。",
+        "**`#[prove]` 嚴格證明閘**：函數內所有檢查必須在編譯期間給予證明，否則編譯失敗。"
+      ],
+      "tags": [
+        "where self",
+        "#[prove]",
+        "區間證明",
+        "零成本檢查"
+      ],
+      "accent": "mint",
+      "code": "type Pos = i64 where self > 0;\ntype Pct = i64 where self in 0..=100;\nfn scale(x: i64 where x > 0, pct: Pct) -> i64 { x * pct / 100 }\n\nfn checked(x: i64) -> i64 {\n    if x > 0 {\n        let p: Pos = x;       // 编译期证明，无运行期检查\n        return scale(p, 90);\n    }\n    0\n}\n\n#[prove]\nfn certified_div(a: i64, b: i64 where b != 0) -> i64 {\n    a / b\n}",
+      "file": "refinement-full.vy"
+    },
+    {
+      "index": 6,
+      "id": "contracts",
+      "category": "verification",
+      "title": "契約體系：四軸協議",
+      "en": "BEHAVIOR, USAGE & PERFORMANCE",
+      "lead": "行為、使用、性能、錯誤四軸協議化，介面與實現的偏差在設計期間內現形。",
+      "points": [
+        "**行為契約**：`#[requires]` 前置條件 impl 只能減，`#[ensures]` 後置條件 impl 只能增，方向性在編譯期檢查。",
+        "**使用契約**：`contract Type::method` 聲明合法使用方式，如 `repeat self` 或 `consume self; exactly_once;`。",
+        "**效能契約**：`direct`、`inline`、`no_alloc` 與跨 worker 共享意圖進入代碼，由核驗保證兌現。",
+        "**深度靜態會計**：配套呼叫能力與獨佔重入核算、返回值保留摘要分析、結構化移動性 / 共享性求解（帶精確字段路徑診斷）、發布協議與五類遍歷計劃核驗。"
+      ],
+      "tags": [
+        "requires / ensures",
+        "exactly_once",
+        "no_alloc",
+        "重入核算"
+      ],
+      "accent": "violet",
+      "code": "trait Parser {\n    #[requires(!s.is_empty())]\n    #[ensures(r => r.ok)]\n    fn parse(s: str) -> Result<i64, usize, str>;\n}\n\ncontract Cache::get { repeat self; }\ncontract Session::close { consume self; exactly_once; }\n\ncontract performance fold_perf {\n    direct f;\n    inline f;\n    no_alloc f.environment;\n}\ncontract par_map { share f across workers; }",
+      "file": "contracts-full.vy"
+    },
+    {
+      "index": 7,
+      "id": "effects",
+      "category": "verification",
+      "title": "效應系統",
+      "en": "EXPLICIT EFFECT ROWS",
+      "lead": "副作用是簽名的明確組成部分：可見、可約束、可組合，並貫穿運行時語義。",
+      "points": [
+        "**效果行即類型身分**：`with {Async}` 讓函數可執行的副作用成為型別簽章的一部份。",
+        "**效果上界約束**：trait 宣告 `with {Log, Async}` 上界，impl 的實際效果必須是其上界子集。",
+        "**與 async 同構**：`async fn` 是 `with {Async}` 的等價形態，閉包與函數陣列可直接統一標註。",
+        "**運行時一致語意**：任務取消、清理軌跡與效應日誌沿同一套語意執行；失敗清理依區塊分序、反向創建序執行。"
+      ],
+      "tags": [
+        "with {Async}",
+        "效果上界",
+        "async fn",
+        "取消與清理"
+      ],
+      "accent": "pink",
+      "code": "fn handler(x: i64) -> i64 with {Async} {\n    x + 1\n}\n\ntrait Service {\n    fn handle(req: Req) -> Resp with {Log, Async};\n}\n\nfn build_handlers() {\n    let fns: [async fn(i64) -> i64] = [handler];\n}",
+      "file": "effects-full.vy"
+    },
+    {
+      "index": 8,
+      "id": "verification-evidence",
+      "category": "verification",
+      "title": "驗證與證據體系",
+      "en": "VERIFICATION & EVIDENCE",
+      "lead": "從單函數到全程序，驗證證據逐層累積、可攜帶、可複核。",
+      "points": [
+        "**局部驗證器**：語意契約與證據依函數層級核對，`vyc explain` 輸出機可讀報告。",
+        "**契約蘊含裁決**：內建參考推理規則統一核驗 `requires` / `ensures` 蘊含方向與區間約束。",
+        "**證據證書**：驗證結論固化為證書，記錄語料、度量、信任根與根理論，支撐安全論證與審計鏈。",
+        "**可攜帶信任**：證據不只留在建置日誌裡，而是隨產物與模組一起傳遞、隨時複核。"
+      ],
+      "tags": [
+        "局部驗證",
+        "契約蘊含",
+        "證據證書",
+        "vyc explain"
+      ],
+      "accent": "mint",
+      "code": "// 契约与精化约束共同进入函数级证据\ntype NonZero = i64 where self != 0;\n\n#[prove]\nfn normalize(value: i64, divisor: NonZero) -> i64 {\n    value / divisor\n}",
+      "file": "evidence.vy",
+      "note": "運行 vyc explain 可導出機器可讀的契約與證明核對報告，供審計或外部工具消費。"
+    },
+    {
+      "index": 9,
+      "id": "concurrency-executors",
+      "category": "compute",
+      "title": "並發、執行器與並行",
+      "en": "ASYNC, EXECUTORS & PARALLELISM",
+      "lead": "運行時拓撲是類型化程式文本，任務調度、截止線與並行資料流皆有清晰語意。",
+      "points": [
+        "**async / await 與任務**：async fn、async 閉包、`spawn` 任務與 `JoinHandle`、取消與截止線完整協同。",
+        "**聲明式執行器**：命名池、`percore`、竊取調度、有界隊列、按真實 CPU 拓撲物化、釘核、NUMA 佈局選擇、可觀測性（stats / trace）一應俱全。",
+        "**執行可驗證**：計畫雜湊證明、真實重播與抗竄改能力讓執行拓樸可覆核。",
+        "**資料並行與共享安全**：`pfor` 資料並行是一等語句；channel 方法式收發按值轉移所有權，原子運算族與鎖定構成共享記憶體安全基座。",
+        "**生命週期與 actor**：借用引用不可跨任務，存活關係由類型系統保證；actor 協定、域分區與弱記憶體同步覆蓋分佈式與共享記憶體兩個並發象限。"
+      ],
+      "tags": [
+        "executor",
+        "spawn on ... within",
+        "pfor",
+        "JoinHandle",
+        "NUMA"
+      ],
+      "accent": "blue",
+      "code": "executor io { workers: 2, queue: 16, policy: stealing }\n\nasync fn run(ch: Channel<i64>) -> Result<i64> {\n    let h = spawn work() on io within 50ms;\n    println(h.wait().await?);   // DeadlineExceeded / Cancelled\n\n    ch.send(1).await;\n    let msg = ch.recv().await?;\n    Ok(msg)\n}\n\npfor i in 0..n { a[i] = b[i] + c[i]; }",
+      "file": "executor.vy"
+    },
+    {
+      "index": 10,
+      "id": "simd-gpu",
+      "category": "compute",
+      "title": "SIMD 向量與 GPU 運算",
+      "en": "SIMD VECTORS & GPU KERNELS",
+      "lead": "向量與核函數都是語言內建能力，無需外部 intrinsic 組裝。",
+      "points": [
+        "**SIMD 全矩陣**：覆蓋 `{i, u, f}{8..64}x{...}`（64–512 位元向量寬度），標量自動 splat 零成本。",
+        "**強型 mask 與車道操作**：比較產生強型別 mask，`blend` 選路、`reduce_sum` 歸約、`shuffle::<...>()` 車道重排。",
+        "**GPU 核函數**：`#[gpu]` 標記核函數，配套 `GpuBuf<T>`、`gpu.tid()`、`gpu_shared` 區塊級共享記憶體與 `gpu.barrier()`，透過 `gpu_launch` 發射。",
+        "**模擬與原生雙路徑**：支援鎖步模擬執行與原生 SPIR-V 發射；模擬期資料競爭是運行期錯誤，支援九類原子 RMW 與收斂值返回。"
+      ],
+      "tags": [
+        "f64x4",
+        "mask64x4",
+        "#[gpu]",
+        "SPIR-V",
+        "gpu_launch"
+      ],
+      "accent": "pink",
+      "code": "fn vector_demo() {\n    let a: f64x4 = [1.0, 2.0, 3.0, 4.0];\n    let m: mask64x4 = a > 2.0;\n    let t = m.blend(a, f64x4::zeros());\n    println(a.reduce_sum());\n    a.shuffle::<0, 2, 1, 3>();\n}\n\n#[gpu]\nfn kern(xs: GpuBuf<i64>, n: i64) -> i64 {\n    let i = gpu.tid();\n    let s = gpu_shared::<i64>(32);\n    gpu.barrier();\n    xs[i]\n}\n\nfn launch(xs: GpuBuf<i64>) {\n    gpu_launch(kern, 4, 128, xs, 512);\n}",
+      "file": "simd-gpu.vy"
+    },
+    {
+      "index": 11,
+      "id": "scientific-domains",
+      "category": "compute",
+      "title": "學科域：科學計算內嵌",
+      "en": "SCIENTIFIC DOMAINS",
+      "lead": "物理量綱、精確有理數與化學式，成為語言原生表現的一部份。",
+      "points": [
+        "**物理域**：`domain physics` 內建單位自動推導與核算，`1/2 · m · v²` 直接參與量綱檢查。",
+        "**數學域**：`domain mathematics` 使用精確有理數而非浮點近似（`1/3 + 1/6 = 1/2`），支援集合、矩陣與總和。",
+        "**化學域**：`domain chemistry` 提供化學式解析與組成表現。",
+        "**兩組數值系統互補**：語言內建 `unit` / `to` 單位系統與精確 / 符號數學域，std 數值庫（`math::sqrt` 等）提供通用浮點數計算。"
+      ],
+      "tags": [
+        "domain physics",
+        "精確有理數",
+        "unit / to",
+        "domain chemistry"
+      ],
+      "accent": "cyan",
+      "code": "let energy = domain physics {\n    m = 2 kg;\n    v = 3 m / 2 s;\n    1/2 · m · v²        // 单位自动推导与核算\n};\n\nlet exact = domain mathematics {\n    1/3 + 1/6           // 精确有理数：1/2\n};\n\ndomain chemistry {\n    // 化学式解析\n};",
+      "file": "domains.vy"
+    },
+    {
+      "index": 12,
+      "id": "metaprogramming",
+      "category": "compute",
+      "title": "元程式設計：巨集、comptime 與 derive",
+      "en": "MACROS, COMPTIME & DERIVE",
+      "lead": "聲明式巨集、編譯期執行與自動派生各司其職，運行期零殘餘。",
+      "points": [
+        "**聲明式巨集**：項目、語句、表達式、型別位全通，支援 `$(...)` 重複展開與局部巨集。",
+        "**`comptime`**：編譯期執行的過程式元編程，計算結果固化為編譯期常量，運行期零殘餘。",
+        "**`derive`**：struct 衍生 `Clone` 等能力零手寫標註；手寫 `impl` 始終優先於自動推導。"
+      ],
+      "tags": [
+        "macro",
+        "comptime",
+        "#[derive]",
+        "運行期零殘餘"
+      ],
+      "accent": "violet",
+      "code": "macro twice { (x) => (x + x) }\nlet y = twice!(21);\n\ncomptime fn squares() -> [i64; 8] {\n    let mut out = [0; 8];\n    for i in 0..8 { out[i] = i * i; }\n    out\n}\nstatic SQ: [i64; 8] = squares();\n\n#[derive(clone, copy)]\nstruct P { x: i64, y: i64 }",
+      "file": "metaprogramming.vy"
+    },
+    {
+      "index": 13,
+      "id": "parameter-packs",
+      "category": "language",
+      "title": "參數包與泛型多值",
+      "en": "PARAMETER PACKS & VARIADICS",
+      "lead": "元數程式設計一等公民化：型別包、值包與推導式在同一套規則下運作。",
+      "points": [
+        "**任意元數轉發**：`...Ts` / `...args` 與 `f(args...)` 支援完整函數簽章轉發。",
+        "**類型級索引與算術**：`Ts[0]`、`Ts[Ts.len() - 1]` 與 `const I: usize` 在編譯期間精確選定返回類型。",
+        "**餘裕綁定與套件拼接**：元組模式支援 `let (head, tail...) = args`，`concat` 可連接兩個型別套件。",
+        "**類型 / 值層推導式**：`(for T, i in Ts if i > 0 => T)` 支援編譯期過濾，`for inline v in args` 完成值轉換。",
+        "**類型反射**：`unpack_type(T)` 將元組類型拆解為元素參數套件。"
+      ],
+      "tags": [
+        "Ts...",
+        "Ts.len()",
+        "餘量綁定",
+        "for T, i in Ts",
+        "unpack_type"
+      ],
+      "accent": "cyan",
+      "code": "fn apply<R, ...Ts>(f: fn(Ts...) -> R, ...args: Ts) -> R { f(args...) }\napply(add, 3, 4);\n\nfn first<Ts...>(args...: Ts...) -> Ts[0] { args[0] }\nlet a = first(42, true);\n\nfn last_of<Ts...>(args...: Ts...) -> Ts[Ts.len() - 1];\nfn nth<const I: usize, Ts...>(args...: Ts...) -> Ts[I] { args[I] }\nlet (head, tail...) = args;\n\nfn concat<As..., Bs...>(a: (As...), b: (Bs...)) -> (As..., Bs...);\nfn tail<Ts...>(args...: Ts...) -> (for T, i in Ts if i > 0 => T)...;\nlet doubled = (for inline v in args => v + v);\nunpack_type(T);",
+      "file": "parameter-packs-full.vy"
+    },
+    {
+      "index": 14,
+      "id": "extended-numerics",
+      "category": "language",
+      "title": "高精度與擴展數值",
+      "en": "EXTENDED NUMERICS",
+      "lead": "從 1 位元整數到 f128、大整數與精確有理數，一套型別系統全覆蓋。",
+      "points": [
+        "**大整數**：任意精確度整數突破定寬上限，滿足密碼學、科學計算與精確計數需求。",
+        "**擴展浮點**：`f128` 與十進位精確浮點文字處理，高精度小數輸入不被意外捨入。",
+        "**最短往返格式化**：保證“讀回來等於寫出去”，文字序列化不丟數值精度。",
+        "**數值層與型別層次協同**：1/2/4 位元子位寬、`u256`、`f128`、大整數與精確有理數共用統一型別系統。"
+      ],
+      "tags": [
+        "大整數",
+        "f128",
+        "精確十進位",
+        "最短往返"
+      ],
+      "accent": "mint",
+      "code": "let ratio: f128 = 0.1f128;   // 十进制精确浮点文本\n\nfn bit_packing() {\n    let flags: u4 = 15;\n    let small: i2 = -2;\n    let wide: u256 = (1u256 << 128) + 1u256;   // 后缀定宽，宽度变化显式可见\n}",
+      "file": "numerics.vy"
+    },
+    {
+      "index": 15,
+      "id": "project-engineering",
+      "category": "engineering",
+      "title": "工程與專案組織",
+      "en": "MODULES, VERSIONS & TOOLCHAIN",
+      "lead": "從單一檔案腳本到多套件工作區，可見性、語言版本與依賴信任都有製度化答案。",
+      "points": [
+        "**五單位型號**：`workspace` / `package` / `mod` / `interface` / `artifact` 層級清晰。",
+        "**三態可見性**：`priv`（模組子樹）/ 預設（包內）/ `pub`（出包）。",
+        "**區域版本聲明**：`#[lang_version]` 與 `#[require_dep]` 逐模組聲明語言版本與依賴授權，舊系列行為凍結，升級安全共存。",
+        "**完整工具链**：`vyc check/run/exe/test/parse/expand/asm` 与 `vy build`；依赖管理覆盖 add / update / outdated / audit / sbom / trust / abi-diff；支持可解释构建（`--explain` / `--reproduce` / `--matrix`）、内建测试框架与双实现差分核验。",
+        "**生命週期標註**：具名生命週期與 outlives 可用，推斷優先、零標註為預設；高階多態支援呼叫點實例化。"
+      ],
+      "tags": [
+        "priv / pub",
+        "#[lang_version]",
+        "use 身份制",
+        "--reproduce",
+        "#[test]"
+      ],
+      "accent": "blue",
+      "code": "mod a, b, c;\npriv fn secret() -> i64 { 1 }\nuse vooying/geom;\nuse ~geom_legacy as legacy;\n\n#[lang_version(\"0.18.0\")]\n#[require_dep(\"vooying/geom@>= 1.0.0, < 2.0.0\")]\nmod compat {}\n\nfn f<'a>(x: &'a mut T) -> &'a T;\nfn g(s: str) -> str { s }\n\n#[test]\nfn divmod_works() {\n    let q, r = divmod(17, 5);\n    assert(q == 3 && r == 2);\n}",
+      "file": "engineering.vy"
+    },
+    {
+      "index": 16,
+      "id": "stdlib-ecosystem",
+      "category": "engineering",
+      "title": "標準庫、生態與靜態嵌入",
+      "en": "CORE, ALLOC, STD & EMBEDDING",
+      "lead": "三檔庫域零導入即用，統一 API 語意，部署可以收斂為單一檔案。",
+      "points": [
+        "**三檔庫域**：`core`（無分配基礎面）/ `alloc`（Vec、迭代器、Deque、HashMap 等分配容器）/ `std`（全量標準面），零導入即用。",
+        "**官方庫集與生態**：官方預裝庫集 `vykit` 與生態命名空間並行發展，通用庫遵循一庫一項目一清單。",
+        "**std 對齊紀律**：函式庫 API 命名、簽章與回傳形態遵循統一語意規範，fail-fast 位置有據可依。",
+        "**靜態資源嵌入**：編譯期把二進位資產嵌入產物作類型化常數，部署單一檔案化。"
+      ],
+      "tags": [
+        "core / alloc / std",
+        "vykit",
+        "HashMap",
+        "embed_file"
+      ],
+      "accent": "mint",
+      "code": "fn build_index() {\n    let mut scores = HashMap::<str, i64>::new(); // 容器零导入即用\n    scores.insert(\"vylang\", 1);\n\n    let manifest = embed_file(\"vy.toml\");       // 编译期嵌入产物\n    println(manifest);\n}",
+      "file": "stdlib.vy"
+    },
+    {
+      "index": 17,
+      "id": "embedded-lowlevel",
+      "category": "memory",
+      "title": "嵌入式與底層能力",
+      "en": "LOW-LEVEL & TRUSTED BOUNDARIES",
+      "lead": "不安全的原語保留給真正需要的場景，並嚴格限制在顯式邊界之內。",
+      "points": [
+        "**底層原語齊備**：支援內嵌彙編 `asm`、volatile 讀寫與裸指針原語。",
+        "**`trusted` 區塊邊界**：不安全能力明確標註並 confined 在邊界內，安全程式碼不依賴邊界內部實作細節。",
+        "**靜態項全譜**：標量、聚合、枚舉、函數值與 `dyn` 皆可作為靜態項，確定性初始化全鏈定義。"
+      ],
+      "tags": [
+        "trusted",
+        "asm",
+        "read_volatile",
+        "裸指針",
+        "靜態項"
+      ],
+      "accent": "pink",
+      "code": "trusted {\n    let v = ptr::read_volatile(p);\n    asm(\"nop\");\n}\n\nstatic MODE: u32 = 3;\nstatic HANDLER: fn(i64) -> i64 = identity;\n\nfn identity(x: i64) -> i64 { x }",
+      "file": "lowlevel.vy"
+    },
+    {
+      "index": 18,
+      "id": "cross-language-interface",
+      "category": "memory",
+      "title": "跨語言介面",
+      "en": "CROSS-LANGUAGE INTERFACE",
+      "lead": "與外部語言和二進制世界建立受控邊界，所有權在簽名上明確聲明。",
+      "points": [
+        "**邊界所有權建構器**：契約上下文類型建構器 `borrow` / `owned` 明確描述跨邊界借用與擁有關係。",
+        "**外部介面域宣告**：`vit mod` 宣告外部介面域，集中描述結構體、枚舉與外部函數簽章。",
+        "**實現暴露與雙向互調**：`provide` 暴露本語言實現，產物模型支援互調，跨界不失控、所有權語意不模糊。"
+      ],
+      "tags": [
+        "vit mod",
+        "borrow<T>",
+        "owned<T>",
+        "provide"
+      ],
+      "accent": "violet",
+      "code": "vit mod demo.math {\n    struct Vec2 { x: f64, y: f64 }\n\n    fn scale(v: Vec2, k: f64) -> Vec2;\n    fn batch(values: borrow<[i64]>) -> owned<[i64]>;\n    fn reject(text: borrow<str>) -> owned<str>;\n}",
+      "file": "interface.vy",
+      "note": "介面域為目標設計形態示意；跨語言介面的特定可用範圍與語法以官方語法文件為準。"
+    },
+    {
+      "index": 19,
+      "id": "capability-security",
+      "category": "memory",
+      "title": "能力註冊與安全架構",
+      "en": "CAPABILITIES & TRUST CHAIN",
+      "lead": "特權能力明確授予、最小特權分割執行域，建構信任鏈一路延伸到產物憑證。",
+      "points": [
+        "**能力註冊表**：檔案、網路、執行器配置等特權能力明確註冊與授予，權限面可審計。",
+        "**最小特權執行組織**：執行域以最小特權分割核心面與擴充面，降低單點權限集中度。",
+        "**安全建構與信任鏈**：建構身分、信任鏈與產物信任憑證納入工具鏈，來源與建構過程可核驗。"
+      ],
+      "tags": [
+        "能力註冊表",
+        "最小特權",
+        "建構身份",
+        "信任憑證"
+      ],
+      "accent": "cyan",
+      "flow": [
+        "能力明確註冊",
+        "最小特權授予",
+        "執行域隔離",
+        "產物信任憑證"
+      ]
+    },
+    {
+      "index": 20,
+      "id": "self-hosting-consistency",
+      "category": "engineering",
+      "title": "自舉與執行一致性",
+      "en": "SELF-HOSTING & CONSISTENCY",
+      "lead": "用 vylang 寫它自己；開發期解釋執行與發布期原生編譯行為不漂移。",
+      "points": [
+        "**自宿主前端**：詞法器、解析器、檢查器以 vy 自行編寫，自舉差分持續核驗一致性－語言表達力由「用它寫它自己」持續證明。",
+        "**解釋與原生同語意**：解釋執行與原生編譯承載相同語義，以逐字節一致為驗收基準。",
+        "**開發到發布不漂移**：開發期享受快速解釋迭代，發布期生成原生二進制，語義始終如一。"
+      ],
+      "tags": [
+        "自宿主",
+        "自舉差分",
+        "逐位元組一致",
+        "原生二進位"
+      ],
+      "accent": "blue",
+      "code": "# 同一源文件，两种执行路径\nvyc run pipeline.vy\nvyc exe pipeline.vy\n./pipeline > native.out\nvyc run pipeline.vy > interpreted.out\ncmp native.out interpreted.out",
+      "file": "consistency.sh"
+    },
+    {
+      "index": 21,
+      "id": "diagnostics-ai",
+      "category": "engineering",
+      "title": "診斷與 AI 協作",
+      "en": "ACTIONABLE DIAGNOSTICS & AI",
+      "lead": "錯誤碼精確到規則面，編譯器結論以結構化形式交給外部工具與 AI。",
+      "points": [
+        "**錯誤碼診斷系統**：診斷統一編號分段，每個錯誤碼對應精確的語言規則面並附修復指引；報錯位置指向定義處而非實例化點－診斷即文件。",
+        "**機器可讀語意摘要**：輸出語意摘要、閉包與呼叫分析的專用解釋視圖，外部工具可直接解析。",
+        "**成體系的機器介面面**：涵蓋會話、上下文、證據、影響面、恢復與統計，讓 AI 與建構工具結構化消費編譯器結論。"
+      ],
+      "tags": [
+        "錯誤碼分段",
+        "定義處定位",
+        "vyc explain",
+        "機器可讀輸出"
+      ],
+      "accent": "violet",
+      "code": "# 人类可读诊断与机器可读分析输出\nvyc check src/main.vy\nvyc explain closure foo.vy\nvyc explain closure foo.vy --output-format=json",
+      "file": "diagnostics.sh"
+    }
+  ],
+  "advantages": [
+    {
+      "index": 1,
+      "title": "一等多值傳回 + 多載重 Result",
+      "description": "出參模板程式碼被語言原生形態直接取代。",
+      "tag": "CONTROL FLOW",
+      "accent": "cyan"
+    },
+    {
+      "index": 2,
+      "title": "精化類型 + 證明系統",
+      "description": "值域約束進類型，可證明的檢查零成本消掉，可嚴格門控。",
+      "tag": "PROOF",
+      "accent": "mint"
+    },
+    {
+      "index": 3,
+      "title": "契約四軸一體",
+      "description": "行為、使用、效能、錯誤全部協議化，介面偏差在編譯期現形。",
+      "tag": "CONTRACT",
+      "accent": "violet"
+    },
+    {
+      "index": 4,
+      "title": "效應顯式化",
+      "description": "副作用在簽名上可見，效果上界約束實現，非同步、日誌與取消統一語意。",
+      "tag": "EFFECTS",
+      "accent": "pink"
+    },
+    {
+      "index": 5,
+      "title": "泛型 impl 特化",
+      "description": "最具體者勝出 + 缺失方法自動回退，派發規則清晰可預期。",
+      "tag": "GENERICS",
+      "accent": "blue"
+    },
+    {
+      "index": 6,
+      "title": "三檔記憶體 + 確定性析構",
+      "description": "析構時機確定，記憶體策略依場景選擇，安全標準不變。",
+      "tag": "MEMORY",
+      "accent": "cyan"
+    },
+    {
+      "index": 7,
+      "title": "聲明式執行器 + 執行可驗證",
+      "description": "並發拓樸是類型化程序文本，證據鏈可複核、抗竄改。",
+      "tag": "CONCURRENCY",
+      "accent": "violet"
+    },
+    {
+      "index": 8,
+      "title": "參數包類型系統",
+      "description": "元數泛型程式成為一等公民，轉發、索引與推導式貫通。",
+      "tag": "TYPE SYSTEM",
+      "accent": "blue"
+    },
+    {
+      "index": 9,
+      "title": "驗證與證據體系",
+      "description": "局部驗證、契約蘊含推導、證書與信任根，讓正確性可攜帶、可審計。",
+      "tag": "EVIDENCE",
+      "accent": "mint"
+    },
+    {
+      "index": 10,
+      "title": "SIMD / GPU / 學科域內建",
+      "description": "向量、核函數、單位核算與精確值都是語言的一部分。",
+      "tag": "COMPUTE",
+      "accent": "pink"
+    },
+    {
+      "index": 11,
+      "title": "數值全譜覆蓋",
+      "description": "1 位元整數到 f128、大整數、精確有理數，一套類型系統覆蓋。",
+      "tag": "NUMERICS",
+      "accent": "cyan"
+    },
+    {
+      "index": 12,
+      "title": "區域版本機制",
+      "description": "語言演進與存量代碼在同一工程安全共存。",
+      "tag": "EVOLUTION",
+      "accent": "blue"
+    },
+    {
+      "index": 13,
+      "title": "雙重執行路徑一致 + 自宿主",
+      "description": "開發與生產行為不漂移，表達力由自舉持續驗證。",
+      "tag": "SELF-HOSTING",
+      "accent": "mint"
+    },
+    {
+      "index": 14,
+      "title": "跨語言邊界受控",
+      "description": "跨界所有權顯式聲明，互調擁有清晰的產物模式。",
+      "tag": "INTERFACE",
+      "accent": "violet"
+    },
+    {
+      "index": 15,
+      "title": "診斷即文件 + AI 協作",
+      "description": "錯誤碼精確到規則面，機器協定輸出讓工具與 AI 結構化消費結論。",
+      "tag": "TOOLING & AI",
+      "accent": "pink"
+    },
+    {
+      "index": 16,
+      "title": "能力與信任內建",
+      "description": "能力註冊、安全建構與產物信任憑證成為工具鏈的一部分。",
+      "tag": "TRUST",
+      "accent": "cyan"
+    }
+  ]
+}

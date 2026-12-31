@@ -1,0 +1,68 @@
+<div class="tp-page">
+  <section class="tp-hero">
+    <div class="tp-hero-grid" aria-hidden="true"></div>
+    <div class="tp-hero-glow" aria-hidden="true"></div>
+    <div class="tp-hero-inner">
+      <div class="tp-kicker">
+        <span class="live-dot"></span> VYLANG TOOLCHAIN <b>VYC · VY</b>
+      </div>
+      <h1>{{ pageTitle() }}</h1>
+      <p class="tp-subtitle">{{ subtitle() }}</p>
+      <div class="tp-hero-bar">
+        <nav class="tp-chips" [attr.aria-label]="t('doc.tocTitle')">
+          @for (item of toc(); track item.id) {
+            <a [routerLink]="[]" [fragment]="item.id">{{ item.text }}</a>
+          }
+        </nav>
+        <a
+          class="tp-github-link"
+          href="https://github.com/vooying-lang/vyc_preview"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub Releases ↗</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <div class="tp-container">
+    @if (fallback()) {
+      <div class="tp-fallback">{{ t('doc.untranslated') }}</div>
+    }
+    @if (loading()) {
+      <div class="tp-loading">{{ t('doc.loading') }}</div>
+    } @else {
+      <div
+        class="tp-markdown markdown-body"
+        (click)="onContentClick($event)"
+        [innerHTML]="rendered()"
+      ></div>
+      <div #versionBar class="tp-ver-bar">
+        <div class="tp-ver-main">
+          <div class="tp-ver-field">
+            <label for="tp-version-select">{{ dlLabels().version }}</label>
+            <select
+              id="tp-version-select"
+              [value]="selectedTag()"
+              (change)="selectVersion($event)"
+            >
+              @for (v of versions(); track v.tag; let first = $first) {
+                <option [value]="v.tag">
+                  {{ v.tag }}{{ v.prerelease ? ' (' + dlLabels().preview + ')' : '' }}{{ first ? ' · ' + dlLabels().latest : '' }}
+                </option>
+              }
+            </select>
+          </div>
+          <p class="tp-ver-hint">{{ dlLabels().hint }}</p>
+        </div>
+        <a
+          class="tp-all-ver"
+          href="https://github.com/vooying-lang/vyc_preview/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ dlLabels().allVersions }} ↗</a
+        >
+      </div>
+    }
+  </div>
+</div>

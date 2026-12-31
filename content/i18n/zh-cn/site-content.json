@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "hello",
+      "file": "hello.vy",
+      "label": "简洁表达",
+      "description": "表达式优先，递归也可以清晰直观。",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    println(\"Hello, vylang!\");\n    println(fib(10));\n}",
+      "output": "Hello, vylang!\n55"
+    },
+    {
+      "id": "concurrency",
+      "file": "concurrency.vy",
+      "label": "结构化并发",
+      "description": "启动与挂起清晰可见，任务结果自然汇合。",
+      "code": "fn worker() {\n    timer::sleep(1ms).await;\n    println(\"worker woke\");\n}\n\nfn main() {\n    let h = spawn worker() as \"worker\";\n    timer::sleep(3ms).await;\n    match h.wait().await {\n        Ok(_) => println(\"joined\"),\n        Err(_) => println(\"unexpected\"),\n    }\n}",
+      "output": "worker woke\njoined"
+    },
+    {
+      "id": "parallel",
+      "file": "parallel.vy",
+      "label": "数据并行",
+      "description": "用 pfor 表达并行循环与归约。",
+      "code": "fn square_sum(n: i64) -> i64 {\n    let a = [0; n];\n    pfor i in 0..n {\n        a[i] = i * i;\n    }\n    let total = pfor i in 0..n reduce(0, |x, y| x + y) {\n        a[i]\n    };\n    total\n}\n\nfn main() {\n    println(square_sum(10));\n}",
+      "output": "285"
+    },
+    {
+      "id": "types",
+      "file": "types.vy",
+      "label": "代数数据类型",
+      "description": "枚举与模式匹配，让每种形状都有明确去向。",
+      "code": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n}\n\nfn area(s: Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 3.141592 * r * r,\n        Shape::Rect { w, h } => w * h,\n    }\n}\n\nfn main() {\n    println(area(Shape::Circle(2.0)));\n    println(area(Shape::Rect { w: 3.0, h: 4.0 }));\n}",
+      "output": "12.566368\n12"
+    },
+    {
+      "id": "comptime",
+      "file": "comptime.vy",
+      "label": "编译期计算",
+      "description": "把可确定的工作留在编译期。",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    let answer = comptime { fib(10) };\n    println(answer);\n}",
+      "output": "55"
+    }
+  ],
+  "memoryModes": [
+    {
+      "id": "auto",
+      "name": "Auto",
+      "kicker": "默认 · 省心档",
+      "title": "让编译器做正确的决定。",
+      "description": "编译器证明非逃逸的分配在最后使用点释放，其余交由垃圾回收兜底。静态所有权与借用纪律始终不变。",
+      "command": "vyc exe --gc=auto app.vy",
+      "tags": [
+        "证明驱动",
+        "最后使用点释放",
+        "GC 兜底"
+      ],
+      "used": 13
+    },
+    {
+      "id": "explicit",
+      "name": "Explicit",
+      "kicker": "性能档",
+      "title": "确定释放，共享有序。",
+      "description": "普通值无条件尽快释放，GC 堆只承载 Rc、Arc 与 Gc 家族等共享数据。把确定性握在手中，同时保留共享表达能力。",
+      "command": "vyc exe --gc=explicit app.vy",
+      "tags": [
+        "尽早释放",
+        "共享数据追踪",
+        "确定性优先"
+      ],
+      "used": 8
+    },
+    {
+      "id": "off",
+      "name": "Off",
+      "kicker": "NO-GC · 嵌入式档",
+      "title": "没有 GC，也不牺牲安全。",
+      "description": "关闭全部 GC 服务，普通值尽早释放并复用空闲存储。适合要求确定性资源行为的场景，Gc 家族会在编译期明确拒绝。",
+      "command": "vyc exe --gc=off app.vy",
+      "tags": [
+        "零 GC 服务",
+        "空闲链复用",
+        "确定性资源"
+      ],
+      "used": 4
+    }
+  ],
+  "pages": [
+    {
+      "slug": "about",
+      "title": "关于 VooYing-lang",
+      "summary": "项目定位、设计原则与品牌说明。",
+      "file": "content/pages/about.md"
+    },
+    {
+      "slug": "acknowledgements",
+      "title": "参考与致谢",
+      "summary": "感谢为项目提供参考与启发的语言、编译器及工具社区。",
+      "file": "content/pages/acknowledgements.md"
+    },
+    {
+      "slug": "community",
+      "title": "社区",
+      "summary": "学习、交流和参与悟滢语言项目。",
+      "file": "content/pages/community.md"
+    },
+    {
+      "slug": "news",
+      "title": "新闻",
+      "summary": "版本发布、项目进展与社区公告。",
+      "file": "content/pages/news.md"
+    },
+    {
+      "slug": "license",
+      "title": "通用授权条款",
+      "summary": "工具链使用、用户程序、非商业修改、商业服务与贡献授权条款。",
+      "file": "content/pages/license.md"
+    }
+  ],
+  "pageContents": [
+    {
+      "id": "home",
+      "name": "首页",
+      "title": "系统编程的",
+      "accent": "下一种可能。",
+      "subtitle": "安全不是附加检查，性能不是事后补偿。vylang 将现代类型、三档内存管理与原生编译管线融为一体，为下一代系统软件提供清晰而强大的表达。",
+      "file": "content/pages/home.md"
+    },
+    {
+      "id": "features",
+      "name": "语言特性",
+      "title": "一门语言，",
+      "accent": "完整的系统世界。",
+      "subtitle": "安全为默认、性能零开销、正确性可证明。21 个主题域完整呈现 vylang 设计方案全景，从一等多值返回与四轴契约到声明式执行器与学科计算。",
+      "file": "content/pages/features.md"
+    },
+    {
+      "id": "lab",
+      "name": "语言实验室",
+      "title": "不止观看，",
+      "accent": "亲手探索。",
+      "subtitle": "五组真实 vylang 语法切片。切换示例，观察从简洁脚本到原生并发的不同表达。",
+      "file": "content/pages/lab.md"
+    },
+    {
+      "id": "memory",
+      "name": "内存管理",
+      "title": "一种安全模型。",
+      "accent": "三种内存策略。",
+      "subtitle": "场景不同，回收策略可以不同；安全标准，从不改变。点击档位，查看每种策略的工作方式。",
+      "file": "content/pages/memory.md"
+    },
+    {
+      "id": "concurrency",
+      "name": "并发模型",
+      "title": "百万任务之前，",
+      "accent": "先让每一步清晰。",
+      "subtitle": "统一的无栈协程模型，让任务启动、挂起、等待与取消都有明确语义。默认推荐消息传递，也为性能敏感场景保留共享内存同步原语。",
+      "file": "content/pages/concurrency.md"
+    },
+    {
+      "id": "compiler",
+      "name": "编译器",
+      "title": "每一层，",
+      "accent": "都掌握在自己手中。",
+      "subtitle": "语言与编译器协同设计，不让历史包袱决定未来。每一阶段都有清晰边界，每一次变换都有据可查。",
+      "file": "content/pages/compiler.md"
+    },
+    {
+      "id": "roadmap",
+      "name": "演进路线",
+      "title": "今天的工程，",
+      "accent": "明天的语言生态。",
+      "subtitle": "路线图不是发布日期承诺，而是架构演进方向。每一步都以完整测试与差分验证为验收标准。",
+      "file": "content/pages/roadmap.md"
+    }
+  ]
+}

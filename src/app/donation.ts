@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DonationRecord, DonationService } from './donation.service';
+import { I18nService } from './i18n/i18n.service';
 
 interface DonorRank {
   donorId: string;
@@ -19,16 +20,31 @@ type RankingPeriod = 'total' | 'annual';
   styleUrl: './donation.scss',
 })
 export class DonationPage {
+  private readonly i18n = inject(I18nService);
+  protected readonly t = (key: string, params?: Record<string, string | number>): string =>
+    this.i18n.t(key, params);
   protected readonly records = signal<DonationRecord[]>([]);
   protected readonly period = signal<RankingPeriod>('total');
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly currentYear = new Date().getFullYear();
-  protected readonly totalAmount = computed(() => this.records().reduce((sum, record) => sum + record.amount, 0));
-  protected readonly annualAmount = computed(() => this.records().filter((record) => this.recordYear(record) === this.currentYear).reduce((sum, record) => sum + record.amount, 0));
-  protected readonly supporterCount = computed(() => new Set(this.records().map((record) => record.donorId)).size);
+  protected readonly totalAmount = computed(() =>
+    this.records().reduce((sum, record) => sum + record.amount, 0),
+  );
+  protected readonly annualAmount = computed(() =>
+    this.records()
+      .filter((record) => this.recordYear(record) === this.currentYear)
+      .reduce((sum, record) => sum + record.amount, 0),
+  );
+  protected readonly supporterCount = computed(
+    () => new Set(this.records().map((record) => record.donorId)).size,
+  );
   protected readonly ranking = computed(() => this.buildRanking(this.period()));
-  protected readonly podium = computed(() => [this.ranking()[1], this.ranking()[0], this.ranking()[2]].filter((donor) => donor !== undefined));
+  protected readonly podium = computed(() =>
+    [this.ranking()[1], this.ranking()[0], this.ranking()[2]].filter(
+      (donor) => donor !== undefined,
+    ),
+  );
   protected readonly remaining = computed(() => this.ranking().slice(3));
 
   constructor(private readonly donations: DonationService) {
@@ -40,7 +56,12 @@ export class DonationPage {
   }
 
   protected formatAmount(amount: number): string {
-    return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount);
+    return new Intl.NumberFormat(this.i18n.localeInfo().htmlLang, {
+      style: 'currency',
+      currency: 'CNY',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(amount);
   }
 
   protected initial(name: string): string {
@@ -79,7 +100,9 @@ export class DonationPage {
       amount: records.reduce((sum, record) => sum + record.amount, 0),
       message: [...records].reverse().find((record) => record.message)?.message,
       rank: 0,
-    })).sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'zh-CN')).map((donor, index) => ({ ...donor, rank: index + 1 }));
+    }))
+      .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'zh-CN'))
+      .map((donor, index) => ({ ...donor, rank: index + 1 }));
   }
 
   private recordYear(record: DonationRecord): number {

@@ -1,65 +1,176 @@
 <div class="landing-page" [class]="'page-' + page()">
   @if (page() === 'home') {
     <section class="hero section-pad" aria-labelledby="hero-title">
-      <div class="hero-particles" aria-hidden="true">@for (particle of particles; track particle) {<i></i>}</div>
+      <div class="hero-particles" aria-hidden="true">
+        @for (particle of particles; track particle) {
+          <i></i>
+        }
+      </div>
       <div class="hero-layout">
         <div class="hero-copy">
-          <div class="hero-kicker"><span class="live-dot"></span> INDEPENDENT. NATIVE. SAFE. <b>v0.1.0</b></div>
-          <h1 id="hero-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h1>
+          <div class="hero-kicker">
+            <span class="live-dot"></span> INDEPENDENT. NATIVE. SAFE. <b>v0.1.0</b>
+          </div>
+          <h1 id="hero-title">
+            {{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span>
+          </h1>
           <p class="hero-english">BEYOND SAFE. BEYOND FAST.</p>
           <p class="hero-description">{{ pageContent()?.subtitle }}</p>
           <div class="hero-buttons">
-            <a class="button button-primary" routerLink="/tooling"><span>开始构建</span><b>↗</b></a>
-            <a class="button button-ghost" routerLink="/lab"><span class="play-icon">▶</span> 进入 vylang Lab</a>
+            <a class="button button-primary" routerLink="/tooling"
+              ><span>{{ t('home.startBuilding') }}</span
+              ><b>↗</b></a
+            >
+            <a class="button button-ghost" routerLink="/lab"
+              ><span class="play-icon">▶</span> {{ t('home.enterLab') }}</a
+            >
           </div>
-          <div class="hero-assurances"><span>✓ 安全默认</span><span>✓ 全栈自研</span><span>✓ 原生执行</span></div>
+          <div class="hero-assurances">
+            <span>✓ {{ t('home.assuranceSafe') }}</span
+            ><span>✓ {{ t('home.assuranceFullStack') }}</span
+            ><span>✓ {{ t('home.assuranceNative') }}</span>
+          </div>
         </div>
 
-        <div class="hero-visual" aria-label="vylang Logo 科技视觉">
+        <div class="hero-visual" [attr.aria-label]="t('home.visualAria')">
           <div class="visual-grid" aria-hidden="true"></div>
           <div class="logo-system" aria-hidden="true">
             <div class="logo-halo"></div>
             <div class="system-ring ring-outer"><i></i><i></i><i></i></div>
             <div class="system-ring ring-middle"><i></i><i></i></div>
             <div class="system-ring ring-inner"></div>
-            <div class="axis axis-x"></div><div class="axis axis-y"></div>
+            <div class="axis axis-x"></div>
+            <div class="axis axis-y"></div>
             <img class="hero-logo" src="vylang-logo.png" alt="" />
-            <span class="orbit-label label-north">MEMORY / SAFE</span><span class="orbit-label label-east">NATIVE / ELF</span><span class="orbit-label label-south">ZERO / COST</span><span class="orbit-label label-west">VY / CORE</span>
+            <span class="orbit-label label-north">MEMORY / SAFE</span
+            ><span class="orbit-label label-east">NATIVE / ELF</span
+            ><span class="orbit-label label-south">ZERO / COST</span
+            ><span class="orbit-label label-west">VY / CORE</span>
           </div>
-          <div class="signal-card signal-top"><span>LANGUAGE CORE</span><strong><i></i> ONLINE</strong><small>OWNERSHIP · LIFETIME</small></div>
-          <div class="signal-card signal-bottom"><div><span>COMPILATION</span><strong>100% NATIVE</strong></div><svg viewBox="0 0 120 35"><path d="M1 29 15 24 27 27 41 12 53 18 68 5 82 11 97 3 119 8" /></svg></div>
+          <div class="signal-card signal-top">
+            <span>LANGUAGE CORE</span><strong><i></i> ONLINE</strong
+            ><small>OWNERSHIP · LIFETIME</small>
+          </div>
+          <div class="signal-card signal-bottom">
+            <div><span>COMPILATION</span><strong>100% NATIVE</strong></div>
+            <svg viewBox="0 0 120 35">
+              <path d="M1 29 15 24 27 27 41 12 53 18 68 5 82 11 97 3 119 8" />
+            </svg>
+          </div>
           <div class="visual-index">VY—01<br /><span>36.7783° N</span></div>
         </div>
       </div>
 
       <div class="hero-metrics">
-        <div><span>01 / ARCHITECTURE</span><strong>08</strong><p>清晰解耦的编译阶段</p></div>
-        <div><span>02 / MEMORY</span><strong>03</strong><p>统一安全模型，灵活回收策略</p></div>
-        <div><span>03 / BACKEND</span><strong>00</strong><p>外部编译后端依赖</p></div>
-        <div><span>04 / POTENTIAL</span><strong>∞</strong><p>从脚本到系统软件的表达</p></div>
+        <div>
+          <span>01 / ARCHITECTURE</span><strong>08</strong>
+          <p>{{ t('home.metric1Desc') }}</p>
+        </div>
+        <div>
+          <span>02 / MEMORY</span><strong>03</strong>
+          <p>{{ t('home.metric2Desc') }}</p>
+        </div>
+        <div>
+          <span>03 / BACKEND</span><strong>00</strong>
+          <p>{{ t('home.metric3Desc') }}</p>
+        </div>
+        <div>
+          <span>04 / POTENTIAL</span><strong>∞</strong>
+          <p>{{ t('home.metric4Desc') }}</p>
+        </div>
       </div>
       <a class="scroll-cue" routerLink="/features"><span>SCROLL TO DISCOVER</span><i>↓</i></a>
     </section>
 
-    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>MEMORY SAFETY</span><i>✦</i><span>NATIVE PERFORMANCE</span><i>✦</i><span>ALGEBRAIC EFFECTS</span><i>✦</i><span>STRUCTURED CONCURRENCY</span><i>✦</i><span>COMPTIME</span><i>✦</i><span>MEMORY SAFETY</span><i>✦</i><span>NATIVE PERFORMANCE</span><i>✦</i><span>ALGEBRAIC EFFECTS</span><i>✦</i><span>STRUCTURED CONCURRENCY</span><i>✦</i><span>COMPTIME</span><i>✦</i></div></div>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>MEMORY SAFETY</span><i>✦</i><span>NATIVE PERFORMANCE</span><i>✦</i
+        ><span>ALGEBRAIC EFFECTS</span><i>✦</i><span>STRUCTURED CONCURRENCY</span><i>✦</i
+        ><span>COMPTIME</span><i>✦</i><span>MEMORY SAFETY</span><i>✦</i
+        ><span>NATIVE PERFORMANCE</span><i>✦</i><span>ALGEBRAIC EFFECTS</span><i>✦</i
+        ><span>STRUCTURED CONCURRENCY</span><i>✦</i><span>COMPTIME</span><i>✦</i>
+      </div>
+    </div>
     <section class="dawn-poem" aria-labelledby="dawn-poem-title">
       <div class="dawn-sun" aria-hidden="true"></div>
-      <svg class="dawn-mountains" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 218 138 140l75 38 160-125 137 117 92-54 115 74 148-147 115 110 75-48 165 104 120-40v91H0Z" /><path d="M0 239 190 176l120 43 175-92 110 71 168-35 110 60 180-105 127 92 160-44 100 57v37H0Z" /></svg>
+      <svg
+        class="dawn-mountains"
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 218 138 140l75 38 160-125 137 117 92-54 115 74 148-147 115 110 75-48 165 104 120-40v91H0Z"
+        />
+        <path
+          d="M0 239 190 176l120 43 175-92 110 71 168-35 110 60 180-105 127 92 160-44 100 57v37H0Z"
+        />
+      </svg>
       <div class="dawn-poem-inner section-pad">
-        <blockquote id="dawn-poem-title"><p>东方欲晓，莫道君行早。</p><p>踏遍青山人未老，<strong>风景这边独好。</strong></p></blockquote>
-        <span class="dawn-seal" aria-hidden="true">欲<br />晓</span>
+        <blockquote id="dawn-poem-title">
+          <p>{{ t('home.poemLine1') }}</p>
+          <p>
+            {{ t('home.poemLine2') }}<strong>{{ t('home.poemLine2Strong') }}</strong>
+          </p>
+        </blockquote>
+        <span class="dawn-seal" aria-hidden="true"
+          >{{ t('home.seal1') }}<br />{{ t('home.seal2') }}</span
+        >
       </div>
     </section>
     <section class="home-gateway section-pad page-section" aria-labelledby="gateway-title">
-      <div class="section-heading compact-heading"><div><p class="eyebrow">EXPLORE vooying-lang</p><h2 id="gateway-title">选择一个方向，<span>开始深入。</span></h2></div><p class="section-intro">每个主题都有独立页面。无需滚动整张首页，直接前往你关心的内容。</p></div>
+      <div class="section-heading compact-heading">
+        <div>
+          <p class="eyebrow">EXPLORE vooying-lang</p>
+          <h2 id="gateway-title">
+            {{ t('home.gatewayTitle') }}<span>{{ t('home.gatewayAccent') }}</span>
+          </h2>
+        </div>
+        <p class="section-intro">{{ t('home.gatewayIntro') }}</p>
+      </div>
       <div class="gateway-grid">
-        <a routerLink="/features"><span>01</span><h3>语言特性</h3><p>21 个主题域：多值返回、精化证明、契约与效应</p><i>↗</i></a>
-        <a routerLink="/lab"><span>02</span><h3>语言实验室</h3><p>切换并探索真实 vylang 代码示例</p><i>↗</i></a>
-        <a routerLink="/memory"><span>03</span><h3>内存管理</h3><p>一种安全模型，三种内存策略</p><i>↗</i></a>
-        <a routerLink="/compiler"><span>04</span><h3>编译器</h3><p>从源码到原生 ELF 的完整路径</p><i>↗</i></a>
-        <a routerLink="/tooling"><span>05</span><h3>工具链</h3><p>脚本、检查、构建与快速开始</p><i>↗</i></a>
-        <a routerLink="/docs"><span>06</span><h3>文档中心</h3><p>可搜索、可持续扩展的技术知识库</p><i>↗</i></a>
-        <a routerLink="/examples"><span>07</span><h3>示例库</h3><p>按分类查找完整示例与运行方式</p><i>↗</i></a>
+        <a routerLink="/features"
+          ><span>01</span>
+          <h3>{{ t('mobile.features') }}</h3>
+          <p>{{ t('home.gwFeaturesDesc') }}</p>
+          <i>↗</i></a
+        >
+        <a routerLink="/lab"
+          ><span>02</span>
+          <h3>{{ t('footer.codeLab') }}</h3>
+          <p>{{ t('home.gwLabDesc') }}</p>
+          <i>↗</i></a
+        >
+        <a routerLink="/memory"
+          ><span>03</span>
+          <h3>{{ t('footer.memory') }}</h3>
+          <p>{{ t('home.gwMemoryDesc') }}</p>
+          <i>↗</i></a
+        >
+        <a routerLink="/compiler"
+          ><span>04</span>
+          <h3>{{ t('footer.compilerArch') }}</h3>
+          <p>{{ t('home.gwCompilerDesc') }}</p>
+          <i>↗</i></a
+        >
+        <a routerLink="/tooling"
+          ><span>05</span>
+          <h3>{{ t('footer.buildTools') }}</h3>
+          <p>{{ t('home.gwToolingDesc') }}</p>
+          <i>↗</i></a
+        >
+        <a routerLink="/docs"
+          ><span>06</span>
+          <h3>{{ t('home.gwDocsTitle') }}</h3>
+          <p>{{ t('home.gwDocsDesc') }}</p>
+          <i>↗</i></a
+        >
+        <a routerLink="/examples"
+          ><span>07</span>
+          <h3>{{ t('footer.exampleLib') }}</h3>
+          <p>{{ t('home.gwExamplesDesc') }}</p>
+          <i>↗</i></a
+        >
       </div>
     </section>
   }
@@ -67,159 +178,480 @@
     <section class="lab-section page-section" id="lab" aria-labelledby="lab-title">
       <div class="section-pad">
         <div class="section-heading compact-heading">
-          <div><p class="eyebrow">02 / EXPERIENCE THE LANGUAGE</p><h2 id="lab-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2></div>
-          <div class="heading-aside"><p class="section-intro">{{ pageContent()?.subtitle }}</p><a class="lab-library-link" routerLink="/examples">浏览完整示例库 <span>↗</span></a></div>
+          <div>
+            <p class="eyebrow">02 / EXPERIENCE THE LANGUAGE</p>
+            <h2 id="lab-title">
+              {{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span>
+            </h2>
+          </div>
+          <div class="heading-aside">
+            <p class="section-intro">{{ pageContent()?.subtitle }}</p>
+            <a class="lab-library-link" routerLink="/examples"
+              >{{ t('lab.browseExamples') }} <span>↗</span></a
+            >
+          </div>
         </div>
         <div class="lab-shell">
           <div class="lab-sidebar">
             <div class="lab-side-title"><span>VY LAB</span><small>SELECT A MODULE</small></div>
-            <div class="lab-examples" role="tablist" aria-label="vylang 代码示例">
+            <div class="lab-examples" role="tablist" [attr.aria-label]="t('lab.codeExamplesAria')">
               @for (example of examples(); track example.id) {
-                <button type="button" role="tab" [attr.aria-selected]="selectedExampleId() === example.id" [class.active]="selectedExampleId() === example.id" (click)="selectExample(example.id)">
-                  <span>0{{ $index + 1 }}</span><div><strong>{{ example.label }}</strong><small>{{ example.file }}</small></div><i>↗</i>
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="selectedExampleId() === example.id"
+                  [class.active]="selectedExampleId() === example.id"
+                  (click)="selectExample(example.id)"
+                >
+                  <span>0{{ $index + 1 }}</span>
+                  <div>
+                    <strong>{{ example.label }}</strong
+                    ><small>{{ example.file }}</small>
+                  </div>
+                  <i>↗</i>
                 </button>
               }
             </div>
-            <div class="lab-side-foot"><span class="live-dot"></span> REAL VY SYNTAX<br /><small>OUTPUT PREVIEW</small></div>
+            <div class="lab-side-foot">
+              <span class="live-dot"></span> REAL VY SYNTAX<br /><small>OUTPUT PREVIEW</small>
+            </div>
           </div>
           <div class="lab-workbench">
-            <div class="workbench-top"><div class="window-dots"><i></i><i></i><i></i></div><span>{{ selectedExample().file }}</span><div><i></i> VY LANGUAGE SERVER</div></div>
-            <div class="workbench-description"><span>EXAMPLE / {{ selectedExample().id | uppercase }}</span><p>{{ selectedExample().description }}</p></div>
+            <div class="workbench-top">
+              <div class="window-dots"><i></i><i></i><i></i></div>
+              <span>{{ selectedExample().file }}</span>
+              <div><i></i> VY LANGUAGE SERVER</div>
+            </div>
+            <div class="workbench-description">
+              <span>EXAMPLE / {{ selectedExample().id | uppercase }}</span>
+              <p>{{ selectedExample().description }}</p>
+            </div>
             <app-code-block [code]="selectedExample().code" [filename]="selectedExample().file" />
             <div class="lab-terminal">
-              <div class="terminal-command"><span>❯</span> vyc run {{ selectedExample().file }}<i>↵</i></div>
-              <div class="terminal-output"><span>OUTPUT</span><pre>{{ selectedExample().output }}</pre></div>
+              <div class="terminal-command">
+                <span>❯</span> vyc run {{ selectedExample().file }}<i>↵</i>
+              </div>
+              <div class="terminal-output">
+                <span>OUTPUT</span>
+                <pre>{{ selectedExample().output }}</pre>
+              </div>
               <div class="terminal-success"><i></i> PROGRAM FINISHED <span>EXIT CODE 0</span></div>
             </div>
           </div>
         </div>
-        <div class="lab-capabilities"><span>EXPRESSION ORIENTED</span><span>PATTERN MATCHING</span><span>GENERICS</span><span>COMPTIME</span><span>ASYNC / AWAIT</span><span>DATA PARALLEL</span></div>
+        <div class="lab-capabilities">
+          <span>EXPRESSION ORIENTED</span><span>PATTERN MATCHING</span><span>GENERICS</span
+          ><span>COMPTIME</span><span>ASYNC / AWAIT</span><span>DATA PARALLEL</span>
+        </div>
       </div>
     </section>
   }
   @if (page() === 'memory') {
-    <section class="memory-section section-pad page-section" id="memory" aria-labelledby="memory-title">
+    <section
+      class="memory-section section-pad page-section"
+      id="memory"
+      aria-labelledby="memory-title"
+    >
       <div class="section-heading">
-        <div><p class="eyebrow">03 / MEMORY, REIMAGINED</p><h2 id="memory-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2></div>
+        <div>
+          <p class="eyebrow">03 / MEMORY, REIMAGINED</p>
+          <h2 id="memory-title">
+            {{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span>
+          </h2>
+        </div>
         <p class="section-intro">{{ pageContent()?.subtitle }}</p>
       </div>
       <div class="memory-console">
-        <div class="memory-tabs" role="tablist" aria-label="内存管理档位">
+        <div class="memory-tabs" role="tablist" [attr.aria-label]="t('memory.tabsAria')">
           @for (mode of memoryModes(); track mode.id) {
-            <button type="button" role="tab" [attr.aria-selected]="selectedMemoryId() === mode.id" [class.active]="selectedMemoryId() === mode.id" (click)="selectMemory(mode.id)"><span>0{{ $index + 1 }}</span><strong>{{ mode.name }}</strong><small>{{ mode.kicker }}</small><i>↗</i></button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="selectedMemoryId() === mode.id"
+              [class.active]="selectedMemoryId() === mode.id"
+              (click)="selectMemory(mode.id)"
+            >
+              <span>0{{ $index + 1 }}</span
+              ><strong>{{ mode.name }}</strong
+              ><small>{{ mode.kicker }}</small
+              ><i>↗</i>
+            </button>
           }
         </div>
         <div class="memory-detail">
-          <div class="memory-description"><span class="mode-label">GC MODE / {{ memoryMode().name | uppercase }}</span><h3>{{ memoryMode().title }}</h3><p>{{ memoryMode().description }}</p><div class="memory-tags">@for (tag of memoryMode().tags; track $index) {<span>✓ {{ tag }}</span>}</div><div class="mode-command"><span>❯</span> {{ memoryMode().command }}</div></div>
-          <div class="memory-map" [attr.data-mode]="memoryMode().id" aria-label="内存使用示意图">
+          <div class="memory-description">
+            <span class="mode-label">GC MODE / {{ memoryMode().name | uppercase }}</span>
+            <h3>{{ memoryMode().title }}</h3>
+            <p>{{ memoryMode().description }}</p>
+            <div class="memory-tags">
+              @for (tag of memoryMode().tags; track $index) {
+                <span>✓ {{ tag }}</span>
+              }
+            </div>
+            <div class="mode-command"><span>❯</span> {{ memoryMode().command }}</div>
+          </div>
+          <div
+            class="memory-map"
+            [attr.data-mode]="memoryMode().id"
+            [attr.aria-label]="t('memory.mapAria')"
+          >
             <div class="map-top"><span>HEAP / LIVE OBJECTS</span><span>0x0000—0x00F0</span></div>
-            <div class="memory-cells" aria-hidden="true">@for (cell of memoryCells; track cell) {<i [class.allocated]="cell < memoryMode().used" [class.shared]="memoryMode().id !== 'off' && cell > 8 && cell < 13" [style.--cell-index]="$index"><span>{{ cell }}</span></i>}</div>
-            <div class="map-legend"><span><i class="legend-live"></i> ACTIVE</span><span><i class="legend-shared"></i> SHARED</span><span><i></i> FREE</span></div>
-            <div class="map-status"><span class="live-dot"></span> STATIC SAFETY <strong>ENFORCED</strong></div>
+            <div class="memory-cells" aria-hidden="true">
+              @for (cell of memoryCells; track cell) {
+                <i
+                  [class.allocated]="cell < memoryMode().used"
+                  [class.shared]="memoryMode().id !== 'off' && cell > 8 && cell < 13"
+                  [style.--cell-index]="$index"
+                  ><span>{{ cell }}</span></i
+                >
+              }
+            </div>
+            <div class="map-legend">
+              <span><i class="legend-live"></i> ACTIVE</span
+              ><span><i class="legend-shared"></i> SHARED</span><span><i></i> FREE</span>
+            </div>
+            <div class="map-status">
+              <span class="live-dot"></span> STATIC SAFETY <strong>ENFORCED</strong>
+            </div>
           </div>
         </div>
       </div>
-      <div class="memory-principles"><div><span>01</span><strong>静态纪律不变</strong><p>三档共享所有权、移动与借用检查。</p></div><div><span>02</span><strong>源码语义一致</strong><p>同一合法源码在每档都有正确行为。</p></div><div><span>03</span><strong>资源策略可选</strong><p>从自动回收到确定性释放，按场景选择。</p></div></div>
+      <div class="memory-principles">
+        <div>
+          <span>01</span><strong>{{ t('memory.p1Title') }}</strong>
+          <p>{{ t('memory.p1Desc') }}</p>
+        </div>
+        <div>
+          <span>02</span><strong>{{ t('memory.p2Title') }}</strong>
+          <p>{{ t('memory.p2Desc') }}</p>
+        </div>
+        <div>
+          <span>03</span><strong>{{ t('memory.p3Title') }}</strong>
+          <p>{{ t('memory.p3Desc') }}</p>
+        </div>
+      </div>
     </section>
   }
   @if (page() === 'concurrency') {
-    <section class="concurrency-section page-section" id="concurrency" aria-labelledby="concurrency-title">
+    <section
+      class="concurrency-section page-section"
+      id="concurrency"
+      aria-labelledby="concurrency-title"
+    >
       <div class="section-pad">
         <div class="concurrency-layout">
-          <div class="concurrency-copy"><p class="eyebrow">04 / CONCURRENCY, CLARIFIED</p><h2 id="concurrency-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2><p>{{ pageContent()?.subtitle }}</p><div class="concurrency-list"><div><span>spawn</span><p>唯一、清晰的任务启动点</p></div><div><span>.await</span><p>可审计的显式挂起点</p></div><div><span>scope</span><p>出作用域自动取消并汇合</p></div></div></div>
-          <div class="scheduler-visual" aria-label="vylang 并发调度示意图" aria-hidden="true">
+          <div class="concurrency-copy">
+            <p class="eyebrow">04 / CONCURRENCY, CLARIFIED</p>
+            <h2 id="concurrency-title">
+              {{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span>
+            </h2>
+            <p>{{ pageContent()?.subtitle }}</p>
+            <div class="concurrency-list">
+              <div>
+                <span>spawn</span>
+                <p>{{ t('concurrency.spawnDesc') }}</p>
+              </div>
+              <div>
+                <span>.await</span>
+                <p>{{ t('concurrency.awaitDesc') }}</p>
+              </div>
+              <div>
+                <span>scope</span>
+                <p>{{ t('concurrency.scopeDesc') }}</p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="scheduler-visual"
+            [attr.aria-label]="t('concurrency.scheduleAria')"
+            aria-hidden="true"
+          >
             <div class="scheduler-top"><span>COOPERATIVE SCHEDULER</span><i>LIVE</i></div>
-            <div class="task-network"><svg viewBox="0 0 520 330"><path d="M260 160 90 65M260 160 430 60M260 160 455 250M260 160 85 260M260 160 260 35M260 160 260 295" /><path class="channel-line" d="M90 65 430 60M85 260 455 250" /></svg><div class="core-node"><span>VY</span><small>EXECUTOR</small></div><div class="task-node task-a"><i></i>TASK 01<small>POLL</small></div><div class="task-node task-b"><i></i>TASK 02<small>READY</small></div><div class="task-node task-c"><i></i>TASK 03<small>AWAIT</small></div><div class="task-node task-d"><i></i>TASK 04<small>POLL</small></div><div class="channel-node chan-a">MPSC</div><div class="channel-node chan-b">SCOPE</div></div>
-            <div class="scheduler-bottom"><span><i></i> NO STACK COPYING</span><span>STRUCTURED / CANCELLABLE</span></div>
+            <div class="task-network">
+              <svg viewBox="0 0 520 330">
+                <path
+                  d="M260 160 90 65M260 160 430 60M260 160 455 250M260 160 85 260M260 160 260 35M260 160 260 295"
+                />
+                <path class="channel-line" d="M90 65 430 60M85 260 455 250" />
+              </svg>
+              <div class="core-node"><span>VY</span><small>EXECUTOR</small></div>
+              <div class="task-node task-a"><i></i>TASK 01<small>POLL</small></div>
+              <div class="task-node task-b"><i></i>TASK 02<small>READY</small></div>
+              <div class="task-node task-c"><i></i>TASK 03<small>AWAIT</small></div>
+              <div class="task-node task-d"><i></i>TASK 04<small>POLL</small></div>
+              <div class="channel-node chan-a">MPSC</div>
+              <div class="channel-node chan-b">SCOPE</div>
+            </div>
+            <div class="scheduler-bottom">
+              <span><i></i> NO STACK COPYING</span><span>STRUCTURED / CANCELLABLE</span>
+            </div>
           </div>
         </div>
-        <div class="concurrency-cards"><article><span>01 / CHANNELS</span><h3>通道家族</h3><p>Mpsc、Rendezvous、Oneshot、Broadcast、Watch 与 Mailbox，用消息传递构建清晰边界。</p></article><article><span>02 / ACTOR</span><h3>容错与监管</h3><p>link、monitor、Supervisor 与重启策略，吸收成熟的容错思想。</p></article><article><span>03 / PARALLEL</span><h3>数据并行</h3><p>pfor 与 reduce / reduce_det 提供并行循环和确定性归约，让热路径表达更直接。</p></article><article><span>04 / CONTROL</span><h3>取消与同步</h3><p>CancelToken、Deadline、select、异步锁与屏障，让复杂任务关系可控、可观测。</p></article></div>
+        <div class="concurrency-cards">
+          <article>
+            <span>01 / CHANNELS</span>
+            <h3>{{ t('concurrency.c1Title') }}</h3>
+            <p>{{ t('concurrency.c1Desc') }}</p>
+          </article>
+          <article>
+            <span>02 / ACTOR</span>
+            <h3>{{ t('concurrency.c2Title') }}</h3>
+            <p>{{ t('concurrency.c2Desc') }}</p>
+          </article>
+          <article>
+            <span>03 / PARALLEL</span>
+            <h3>{{ t('concurrency.c3Title') }}</h3>
+            <p>{{ t('concurrency.c3Desc') }}</p>
+          </article>
+          <article>
+            <span>04 / CONTROL</span>
+            <h3>{{ t('concurrency.c4Title') }}</h3>
+            <p>{{ t('concurrency.c4Desc') }}</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="types-section section-pad page-section" id="types" aria-labelledby="types-title">
-      <div class="section-heading"><div><p class="eyebrow">05 / PRECISION BY DESIGN</p><h2 id="types-title">从一位数据，<br /><span>到完整契约。</span></h2></div><p class="section-intro">没有模糊的标量宽度，没有隐藏的跨宽转换。vylang 的类型系统让机器表示与程序意图同时清晰。</p></div>
+    <section
+      class="types-section section-pad page-section"
+      id="types"
+      aria-labelledby="types-title"
+    >
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">05 / PRECISION BY DESIGN</p>
+          <h2 id="types-title">
+            {{ t('types.title') }}<br /><span>{{ t('types.accent') }}</span>
+          </h2>
+        </div>
+        <p class="section-intro">{{ t('types.intro') }}</p>
+      </div>
       <div class="type-matrix">
-        <div class="scalar-panel"><div class="panel-label">FIXED-WIDTH SCALARS</div><div class="scalar-group"><span>SIGNED INTEGER</span><div><b>i8</b><b>i16</b><b>i32</b><b>i64</b><b>i128</b><b>i256</b></div></div><div class="scalar-group"><span>UNSIGNED INTEGER</span><div><b>u8</b><b>u16</b><b>u32</b><b>u64</b><b>u128</b><b>u256</b></div></div><div class="scalar-group"><span>FLOATING POINT</span><div><b>f16</b><b>bf16</b><b>f32</b><b>f64</b><b>f128</b><b>f8</b></div></div><div class="scalar-group pointer-types"><span>TARGET / OTHER</span><div><b>usize</b><b>isize</b><b>bool</b><b>char</b><b>str</b></div></div></div>
-        <div class="type-contract-panel"><div class="panel-label">BEYOND DATA / TYPE CONTRACTS</div><h3>类型，描述程序能做什么。</h3><div class="contract-list"><div><span>Vec&lt;T&gt;</span><p>泛型与单态化，让抽象落到具体机器形状。</p></div><div><span>dyn Trait</span><p>动态分发、对象安全与运行期类型检查。</p></div><div><span>Option / Result</span><p>用类型表达缺席与失败，而不是空引用。</p></div><div><span>with &#123;..E&#125;</span><p>效应行把函数可执行的副作用写进签名。</p></div></div></div>
+        <div class="scalar-panel">
+          <div class="panel-label">FIXED-WIDTH SCALARS</div>
+          <div class="scalar-group">
+            <span>SIGNED INTEGER</span>
+            <div><b>i8</b><b>i16</b><b>i32</b><b>i64</b><b>i128</b><b>i256</b></div>
+          </div>
+          <div class="scalar-group">
+            <span>UNSIGNED INTEGER</span>
+            <div><b>u8</b><b>u16</b><b>u32</b><b>u64</b><b>u128</b><b>u256</b></div>
+          </div>
+          <div class="scalar-group">
+            <span>FLOATING POINT</span>
+            <div><b>f16</b><b>bf16</b><b>f32</b><b>f64</b><b>f128</b><b>f8</b></div>
+          </div>
+          <div class="scalar-group pointer-types">
+            <span>TARGET / OTHER</span>
+            <div><b>usize</b><b>isize</b><b>bool</b><b>char</b><b>str</b></div>
+          </div>
+        </div>
+        <div class="type-contract-panel">
+          <div class="panel-label">BEYOND DATA / TYPE CONTRACTS</div>
+          <h3>{{ t('types.contractTitle') }}</h3>
+          <div class="contract-list">
+            <div>
+              <span>Vec&lt;T&gt;</span>
+              <p>{{ t('types.c1') }}</p>
+            </div>
+            <div>
+              <span>dyn Trait</span>
+              <p>{{ t('types.c2') }}</p>
+            </div>
+            <div>
+              <span>Option / Result</span>
+              <p>{{ t('types.c3') }}</p>
+            </div>
+            <div>
+              <span>with &#123;..E&#125;</span>
+              <p>{{ t('types.c4') }}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   }
   @if (page() === 'compiler') {
     <section class="pipeline-section page-section" id="compiler" aria-labelledby="pipeline-title">
       <div class="section-pad">
-        <div class="section-heading"><div><p class="eyebrow">06 / SOURCE TO SILICON</p><h2 id="pipeline-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2><p class="section-intro">{{ pageContent()?.subtitle }}</p></div><div class="pipeline-badges"><span>NO EXTERNAL BACKEND</span><span>NO EXTERNAL ASSEMBLER</span><span>NATIVE ELF</span></div></div>
-        <div class="pipeline-display">
-          <div class="pipeline-source"><span>INPUT</span><strong>hello.vy</strong><small>UTF-8 / VY SOURCE</small></div>
-          <div class="pipeline-track" aria-label="vylang 原生编译管线">
-            @for (stage of ['词法分析', '语法分析', '语义整理', '类型检查', '借用检查', '优化', '原生代码', 'ELF']; track stage) {<div class="pipeline-stage" [class.final]="$last"><span>0{{ $index + 1 }}</span><div class="stage-icon"><i></i><b>{{ $first ? '.vy' : ($last ? '01' : 'ƛ') }}</b></div><strong>{{ stage }}</strong>@if (!$last) {<em>→</em>}</div>}
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">06 / SOURCE TO SILICON</p>
+            <h2 id="pipeline-title">
+              {{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span>
+            </h2>
+            <p class="section-intro">{{ pageContent()?.subtitle }}</p>
+          </div>
+          <div class="pipeline-badges">
+            <span>NO EXTERNAL BACKEND</span><span>NO EXTERNAL ASSEMBLER</span
+            ><span>NATIVE ELF</span>
           </div>
         </div>
-        <div class="compiler-capabilities"><article><span>01</span><h3>双后端差分</h3><p>解释器、自产 ELF 与文本汇编后端共享语义基准，以值、输出和退出码差分守住正确性。</p></article><article><span>02</span><h3>确定性并行</h3><p>从类型检查到代码生成，独立工作并行执行，串行与并行产物保持逐字节一致。</p></article><article><span>03</span><h3>内容寻址缓存</h3><p>内容键、完整性校验与原子恢复构成可验证缓存，损坏自动回退重编译。</p></article><article><span>04</span><h3>面向自举</h3><p>以 vylang 编写的编译器逐步接管当前实现，两代实现通过同一规范与测试黄金保持一致。</p></article></div>
+        <div class="pipeline-display">
+          <div class="pipeline-source">
+            <span>INPUT</span><strong>hello.vy</strong><small>UTF-8 / VY SOURCE</small>
+          </div>
+          <div class="pipeline-track" [attr.aria-label]="t('compiler.pipelineAria')">
+            @for (
+              stage of [
+                t('compiler.stage1'),
+                t('compiler.stage2'),
+                t('compiler.stage3'),
+                t('compiler.stage4'),
+                t('compiler.stage5'),
+                t('compiler.stage6'),
+                t('compiler.stage7'),
+                'ELF',
+              ];
+              track stage
+            ) {
+              <div class="pipeline-stage" [class.final]="$last">
+                <span>0{{ $index + 1 }}</span>
+                <div class="stage-icon">
+                  <i></i><b>{{ $first ? '.vy' : $last ? '01' : 'ƛ' }}</b>
+                </div>
+                <strong>{{ stage }}</strong>
+                @if (!$last) {
+                  <em>→</em>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        <div class="compiler-capabilities">
+          <article>
+            <span>01</span>
+            <h3>{{ t('compiler.c1Title') }}</h3>
+            <p>{{ t('compiler.c1Desc') }}</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>{{ t('compiler.c2Title') }}</h3>
+            <p>{{ t('compiler.c2Desc') }}</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>{{ t('compiler.c3Title') }}</h3>
+            <p>{{ t('compiler.c3Desc') }}</p>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>{{ t('compiler.c4Title') }}</h3>
+            <p>{{ t('compiler.c4Desc') }}</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="scenarios-section section-pad page-section" id="scenarios" aria-labelledby="scenarios-title">
-      <div class="section-heading"><div><p class="eyebrow">07 / BUILT FOR AMBITION</p><h2 id="scenarios-title">从第一行脚本，<br /><span>到底层系统。</span></h2></div><p class="section-intro">同一套语言核心，面向不同构建形态。当前能力与规划方向清晰区分，技术选择不被营销词汇掩盖。</p></div>
+    <section
+      class="scenarios-section section-pad page-section"
+      id="scenarios"
+      aria-labelledby="scenarios-title"
+    >
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">07 / BUILT FOR AMBITION</p>
+          <h2 id="scenarios-title">
+            {{ t('scenarios.title') }}<br /><span>{{ t('scenarios.accent') }}</span>
+          </h2>
+        </div>
+        <p class="section-intro">{{ t('scenarios.intro') }}</p>
+      </div>
       <div class="scenario-grid">
-        <article><div class="scenario-icon">❯_</div><span class="scenario-status current">当前工作流</span><h3>脚本与自动化</h3><p>顶层语句、内建 I/O、参数读取与快速解释执行，让工具脚本不必背负项目脚手架。</p><small>VYC RUN / SCRIPT MODE</small></article>
-        <article><div class="scenario-icon">⌘</div><span class="scenario-status current">当前目标</span><h3>原生应用与服务</h3><p>原生 ELF、内存安全、泛型、Trait 对象和项目构建，为 Linux x86-64 系统程序提供基础。</p><small>NATIVE / LINUX X86-64</small></article>
-        <article><div class="scenario-icon">⌁</div><span class="scenario-status">能力方向</span><h3>并发与数据计算</h3><p>无栈协程、通道、Actor、pfor 与编译期优化，面向高并发和数据密集型表达。</p><small>ASYNC / PARALLEL / COMPTIME</small></article>
-        <article><div class="scenario-icon">▦</div><span class="scenario-status roadmap">实施路线</span><h3>嵌入式与多目标</h3><p>no-GC 档、no_std 分层与 W/P 目标模型，为 freestanding、Cortex-M 和更多架构预留路径。</p><small>ROADMAP / NOT YET AVAILABLE</small></article>
-      </div>
-    </section>
-  }
-  @if (page() === 'tooling') {
-    <section class="tooling-section page-section" id="tooling" aria-labelledby="tooling-title">
-      <div class="section-pad">
-        <div class="section-heading compact-heading"><div><p class="eyebrow">08 / A COMPLETE WORKFLOW</p><h2 id="tooling-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2></div><p class="section-intro">{{ pageContent()?.subtitle }}</p></div>
-        <div class="tooling-console">
-          <div class="tool-tabs" role="tablist" aria-label="vylang 工具链命令">@for (tool of tools(); track tool.id) {<button type="button" role="tab" [attr.aria-selected]="selectedToolId() === tool.id" [class.active]="selectedToolId() === tool.id" (click)="selectTool(tool.id)"><span>0{{ $index + 1 }}</span><strong>{{ tool.name }}</strong><i>→</i></button>}</div>
-          <div class="tool-detail"><span class="tool-detail-label">COMMAND / {{ selectedTool().id | uppercase }}</span><h3>{{ selectedTool().title }}</h3><p>{{ selectedTool().description }}</p><div class="tool-command-line"><span>❯</span>{{ selectedTool().command }}<i>↵</i></div><div class="tool-capabilities">@for (capability of selectedTool().capabilities; track $index) {<span>✓ {{ capability }}</span>}</div></div>
-          <div class="tool-stream" aria-hidden="true"><div>CHECK<span>──────────</span>✓</div><div>COMPILE<span>─────────</span>✓</div><div>CODEGEN<span>─────────</span>✓</div><div class="stream-active">OUTPUT<span>──────────</span>ELF</div><small>DETERMINISTIC PIPELINE</small></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="quickstart-section section-pad page-section" id="quickstart" aria-labelledby="quickstart-title">
-      <div class="quickstart-card">
-        <div class="quickstart-glow" aria-hidden="true"></div>
-        <div class="quickstart-copy"><p class="eyebrow">09 / QUICK START</p><h2 id="quickstart-title">三分钟，<br />遇见 vylang。</h2><p>当前编译器使用 Rust 工具链构建。克隆或进入 vylang 项目目录后，从源码开始。</p><div class="requirement"><span>ENVIRONMENT</span><strong>Rust toolchain · Linux x86-64</strong></div><a routerLink="/docs" class="text-link">查看完整技术文档 <span>↗</span></a></div>
-        <div class="install-terminal">
-          <div class="install-top"><span><i></i><i></i><i></i></span><strong>TERMINAL / GETTING STARTED</strong><small>BASH</small></div>
-          <div class="install-step"><span class="step-count">01</span><div><p>构建 vyc 编译器</p><div class="install-command"><code><span>❯</span> cargo build --release</code><button type="button" (click)="copyInstallCommand()" [attr.aria-label]="commandCopied() ? '构建命令已复制' : '复制构建命令'">{{ commandCopied() ? '已复制 ✓' : '复制' }}</button></div></div></div>
-          <div class="install-step"><span class="step-count">02</span><div><p>创建 hello.vy</p><pre><span>fn</span> main() {{ '{' }}
-    println(<b>"Hello, vylang!"</b>);
-{{ '}' }}</pre></div></div>
-          <div class="install-step"><span class="step-count">03</span><div><p>运行，或生成原生 ELF</p><div class="run-commands"><code><span>❯</span> ./target/release/vyc run hello.vy</code><code><span>❯</span> ./target/release/vyc exe hello.vy</code></div></div></div>
-          <div class="install-success"><span>Hello, vylang!</span><small><i></i> READY TO BUILD</small></div>
-        </div>
+        <article>
+          <div class="scenario-icon">❯_</div>
+          <span class="scenario-status current">{{ t('scenarios.s1Badge') }}</span>
+          <h3>{{ t('scenarios.s1Title') }}</h3>
+          <p>{{ t('scenarios.s1Desc') }}</p>
+          <small>VYC RUN / SCRIPT MODE</small>
+        </article>
+        <article>
+          <div class="scenario-icon">⌘</div>
+          <span class="scenario-status current">{{ t('scenarios.s2Badge') }}</span>
+          <h3>{{ t('scenarios.s2Title') }}</h3>
+          <p>{{ t('scenarios.s2Desc') }}</p>
+          <small>NATIVE / LINUX X86-64</small>
+        </article>
+        <article>
+          <div class="scenario-icon">⌁</div>
+          <span class="scenario-status">{{ t('scenarios.s3Badge') }}</span>
+          <h3>{{ t('scenarios.s3Title') }}</h3>
+          <p>{{ t('scenarios.s3Desc') }}</p>
+          <small>ASYNC / PARALLEL / COMPTIME</small>
+        </article>
+        <article>
+          <div class="scenario-icon">▦</div>
+          <span class="scenario-status roadmap">{{ t('scenarios.s4Badge') }}</span>
+          <h3>{{ t('scenarios.s4Title') }}</h3>
+          <p>{{ t('scenarios.s4Desc') }}</p>
+          <small>ROADMAP / NOT YET AVAILABLE</small>
+        </article>
       </div>
     </section>
   }
   @if (page() === 'roadmap') {
-    <section class="roadmap-section section-pad page-section" id="roadmap" aria-labelledby="roadmap-title">
-      <div class="section-heading"><div><p class="eyebrow">10 / THE ROAD AHEAD</p><h2 id="roadmap-title">{{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span></h2></div><p class="section-intro">{{ pageContent()?.subtitle }}</p></div>
+    <section
+      class="roadmap-section section-pad page-section"
+      id="roadmap"
+      aria-labelledby="roadmap-title"
+    >
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">10 / THE ROAD AHEAD</p>
+          <h2 id="roadmap-title">
+            {{ pageContent()?.title }}<br /><span>{{ pageContent()?.accent }}</span>
+          </h2>
+        </div>
+        <p class="section-intro">{{ pageContent()?.subtitle }}</p>
+      </div>
       <div class="roadmap-track">
-        <article class="roadmap-now"><div class="roadmap-marker"><i></i><span>NOW</span></div><small>STAGE 0 / CURRENT</small><h3>打牢语言与工具链地基</h3><p>原生编译管线、内存三档、类型系统、并发原语、脚本执行与项目构建持续完善。</p><div><span>Native compiler</span><span>Memory safety</span><span>Build system</span></div></article>
-        <article><div class="roadmap-marker"><i></i><span>NEXT</span></div><small>COMPILER / IN PROGRESS</small><h3>让 vylang 编译 vylang</h3><p>以差分测试为桥梁，vylang 编写的编译器阶段逐步接管当前实现，最终完成全管线自举。</p><div><span>Compiler in vylang</span><span>Differential testing</span><span>Compiler transition</span></div></article>
-        <article><div class="roadmap-marker"><i></i><span>FUTURE</span></div><small>TARGETS &amp; ECOSYSTEM</small><h3>走向更多目标与生态</h3><p>推进 no_std、freestanding、多架构目标与 vy-core / alloc / std 分层，在 vooying 命名空间发展独立库生态。</p><div><span>Embedded</span><span>More targets</span><span>vooying packages</span></div></article>
+        <article class="roadmap-now">
+          <div class="roadmap-marker"><i></i><span>NOW</span></div>
+          <small>STAGE 0 / CURRENT</small>
+          <h3>{{ t('roadmap.s1Title') }}</h3>
+          <p>{{ t('roadmap.s1Desc') }}</p>
+          <div><span>Native compiler</span><span>Memory safety</span><span>Build system</span></div>
+        </article>
+        <article>
+          <div class="roadmap-marker"><i></i><span>NEXT</span></div>
+          <small>COMPILER / IN PROGRESS</small>
+          <h3>{{ t('roadmap.s2Title') }}</h3>
+          <p>{{ t('roadmap.s2Desc') }}</p>
+          <div>
+            <span>Compiler in vylang</span><span>Differential testing</span
+            ><span>Compiler transition</span>
+          </div>
+        </article>
+        <article>
+          <div class="roadmap-marker"><i></i><span>FUTURE</span></div>
+          <small>TARGETS &amp; ECOSYSTEM</small>
+          <h3>{{ t('roadmap.s3Title') }}</h3>
+          <p>{{ t('roadmap.s3Desc') }}</p>
+          <div><span>Embedded</span><span>More targets</span><span>vooying packages</span></div>
+        </article>
       </div>
     </section>
   }
-  @if (page() === 'tooling') {
-    <section class="faq-section section-pad page-section" id="faq" aria-labelledby="faq-title">
-      <div class="faq-layout"><div class="faq-heading"><p class="eyebrow">12 / FREQUENTLY ASKED</p><h2 id="faq-title">开始之前，<br /><span>你可能想知道。</span></h2><p>关于语言定位、安全模型与当前实现边界。</p></div><div class="faq-list">
-        @for (faq of faqs(); track faq.question) {<article class="faq-item" [class.open]="openFaqIndex() === $index"><button type="button" (click)="toggleFaq($index)" [attr.aria-expanded]="openFaqIndex() === $index"><span>0{{ $index + 1 }}</span><strong>{{ faq.question }}</strong><i>{{ openFaqIndex() === $index ? '−' : '+' }}</i></button>@if (openFaqIndex() === $index) {<div class="faq-answer"><p>{{ faq.answer }}</p></div>}</article>}
-      </div></div>
+  @if (pageMarkdown()) {
+    <section
+      class="page-markdown section-pad page-section"
+      [attr.aria-label]="t('page.supplementAria', { title: pageContent()?.title ?? '' })"
+    >
+      <div class="markdown-body" [innerHTML]="pageHtml()"></div>
     </section>
   }
-  @if (pageMarkdown()) {
-    <section class="page-markdown section-pad page-section" [attr.aria-label]="pageContent()?.title + '补充文档'"><div class="markdown-body" [innerHTML]="pageHtml()"></div></section>
-  }
   <section class="final-cta page-section">
-    <div class="cta-grid" aria-hidden="true"></div><div class="cta-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="cta-grid" aria-hidden="true"></div>
+    <div class="cta-rings" aria-hidden="true"><i></i><i></i><i></i></div>
     <img src="vylang-logo.png" alt="" class="cta-logo" />
-    <p class="eyebrow">THE NEXT CHAPTER IS YOURS</p><h2>用 vylang，构建下一种可能。</h2><p>更安全的边界，更直接的性能，更清晰的表达。</p><div class="cta-actions"><a class="button button-primary" routerLink="/tooling"><span>开始你的 vylang 之旅</span><b>↗</b></a><a class="button button-ghost" routerLink="/lab">再次探索代码</a></div>
+    <p class="eyebrow">THE NEXT CHAPTER IS YOURS</p>
+    <h2>{{ t('cta.title') }}</h2>
+    <p>{{ t('cta.desc') }}</p>
+    <div class="cta-actions">
+      <a class="button button-primary" routerLink="/tooling"
+        ><span>{{ t('cta.primary') }}</span
+        ><b>↗</b></a
+      ><a class="button button-ghost" routerLink="/lab">{{ t('cta.secondary') }}</a>
+    </div>
   </section>
 </div>

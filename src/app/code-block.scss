@@ -4,13 +4,6 @@
 .code-line { display: flex; min-height: 25px; }
 .line-number { display: inline-block; width: 32px; padding-right: 17px; flex: 0 0 auto; color: #687896; text-align: right; user-select: none; }
 .line-content { padding-left: 20px; white-space: pre; }
-.tok-keyword { color: #c5aaff; }
-.tok-type { color: #83ecfa; }
-.tok-string { color: #a5edcc; }
-.tok-number { color: #f6c79e; }
-.tok-comment { color: #7585a3; }
-.tok-fn { color: #9cbcff; }
-.tok-enum { color: #e3b4ff; }
 .copy-code { position: absolute; z-index: 2; top: 12px; right: 14px; display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line-bright); border-radius: 5px; background: rgba(14,20,36,.94); color: #a8b6cf; font: 9px var(--font-mono); cursor: pointer; opacity: 0; transition: opacity .2s,color .2s,border-color .2s; }
 :host:hover .copy-code,.copy-code:focus-visible { opacity: 1; }
 .copy-code:hover { color: var(--cyan); border-color: var(--cyan); }

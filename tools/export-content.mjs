@@ -12,31 +12,13 @@ function evaluate(path, require) {
 
 const source = await readFile(new URL('../src/app/content.ts', import.meta.url), 'utf8');
 const language = evaluate({ source }, () => ({}));
-const { CODE_EXAMPLES, DOC_LEVELS, DOC_MANUAL_LEVELS, FAQS, MEMORY_MODES, TOOL_COMMANDS } = language;
+const { CODE_EXAMPLES, MEMORY_MODES } = language;
 const siteSource = await readFile(new URL('../src/app/site-content.ts', import.meta.url), 'utf8');
 const site = evaluate({ source: siteSource }, (id) => id === './content' ? language : {});
 const content = {
   version: 1,
   examples: CODE_EXAMPLES,
   memoryModes: MEMORY_MODES,
-  tools: TOOL_COMMANDS,
-  docLevels: DOC_LEVELS.map((level) => ({
-    ...level,
-    docs: level.docs.map((doc) => ({
-      ...doc,
-      body: undefined,
-      published: true,
-    })),
-  })),
-  manualLevels: DOC_MANUAL_LEVELS.map((level) => ({
-    ...level,
-    docs: level.docs.map((doc) => ({
-      ...doc,
-      body: undefined,
-      published: true,
-    })),
-  })),
-  faqs: FAQS,
   pages: [
     { slug: 'about', title: '关于 VooYing-lang', summary: '项目定位、设计原则与品牌说明。', file: 'content/pages/about.md' },
     { slug: 'acknowledgements', title: '参考与致谢', summary: '感谢为项目提供参考与启发的语言、编译器及工具社区。', file: 'content/pages/acknowledgements.md' },
@@ -46,8 +28,8 @@ const content = {
   ],
   pageContents: site.DEFAULT_PAGE_CONTENTS,
 };
-const destination = new URL('../content/site-content.json', import.meta.url);
-await mkdir(new URL('../content/', import.meta.url), { recursive: true });
+const destination = new URL('../content/i18n/zh-cn/site-content.json', import.meta.url);
+await mkdir(new URL('../content/i18n/zh-cn/', import.meta.url), { recursive: true });
 if (process.argv.includes('--merge')) {
   const current = JSON.parse(await readFile(destination, 'utf8'));
   current.pageContents = content.pageContents;
@@ -55,5 +37,5 @@ if (process.argv.includes('--merge')) {
   console.log('Merged page contents without replacing existing content');
 } else {
   await writeFile(destination, `${JSON.stringify(content, null, 2)}\n`);
-  console.log('Exported content/site-content.json');
+  console.log('Exported content/i18n/zh-cn/site-content.json');
 }

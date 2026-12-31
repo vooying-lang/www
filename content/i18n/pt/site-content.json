@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "hello",
+      "file": "hello.vy",
+      "label": "Expressão concisa",
+      "description": "As expressões têm precedência e a recursão também pode ser clara e intuitiva.",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    println(\"Hello, vylang!\");\n    println(fib(10));\n}",
+      "output": "Hello, vylang!\n55"
+    },
+    {
+      "id": "concurrency",
+      "file": "concurrency.vy",
+      "label": "Simultaneidade estruturada",
+      "description": "A inicialização e a suspensão são claramente visíveis e os resultados das tarefas se fundem naturalmente.",
+      "code": "fn worker() {\n    timer::sleep(1ms).await;\n    println(\"worker woke\");\n}\n\nfn main() {\n    let h = spawn worker() as \"worker\";\n    timer::sleep(3ms).await;\n    match h.wait().await {\n        Ok(_) => println(\"joined\"),\n        Err(_) => println(\"unexpected\"),\n    }\n}",
+      "output": "worker woke\njoined"
+    },
+    {
+      "id": "parallel",
+      "file": "parallel.vy",
+      "label": "Paralelismo de dados",
+      "description": "Use pfor para expressar loops e reduções paralelas.",
+      "code": "fn square_sum(n: i64) -> i64 {\n    let a = [0; n];\n    pfor i in 0..n {\n        a[i] = i * i;\n    }\n    let total = pfor i in 0..n reduce(0, |x, y| x + y) {\n        a[i]\n    };\n    total\n}\n\nfn main() {\n    println(square_sum(10));\n}",
+      "output": "285"
+    },
+    {
+      "id": "types",
+      "file": "types.vy",
+      "label": "Tipos de dados algébricos",
+      "description": "As enumerações e a correspondência de padrões dão a cada forma um destino claro.",
+      "code": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n}\n\nfn area(s: Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 3.141592 * r * r,\n        Shape::Rect { w, h } => w * h,\n    }\n}\n\nfn main() {\n    println(area(Shape::Circle(2.0)));\n    println(area(Shape::Rect { w: 3.0, h: 4.0 }));\n}",
+      "output": "12.566368\n12"
+    },
+    {
+      "id": "comptime",
+      "file": "comptime.vy",
+      "label": "Cálculo do tempo de compilação",
+      "description": "Deixe o trabalho determinístico para o tempo de compilação.",
+      "code": "fn fib(n: i64) -> i64 {\n    if n < 2 { n } else { fib(n - 1) + fib(n - 2) }\n}\n\nfn main() {\n    let answer = comptime { fib(10) };\n    println(answer);\n}",
+      "output": "55"
+    }
+  ],
+  "memoryModes": [
+    {
+      "id": "auto",
+      "name": "Auto",
+      "kicker": "Padrão · Arquivo sem preocupações",
+      "title": "Deixe o compilador tomar a decisão certa.",
+      "description": "O compilador prova que as alocações não evitáveis são liberadas no último ponto de uso, deixando o restante para a coleta de lixo. A propriedade estática e as disciplinas de empréstimo permanecem inalteradas.",
+      "command": "vyc exe --gc=auto app.vy",
+      "tags": [
+        "Orientado por provas",
+        "Liberação do último ponto de uso",
+        "GC sabe tudo"
+      ],
+      "used": 13
+    },
+    {
+      "id": "explicit",
+      "name": "Explicit",
+      "kicker": "Arquivo de desempenho",
+      "title": "O lançamento está confirmado e o compartilhamento está em ordem.",
+      "description": "Os valores ordinários são divulgados o mais rápido possível de forma incondicional. O heap GC carrega apenas dados compartilhados, como as famílias Rc, Arc e Gc. Tenha a certeza em suas mãos enquanto mantém o poder da expressão compartilhada.",
+      "command": "vyc exe --gc=explicit app.vy",
+      "tags": [
+        "lançamento antecipado",
+        "Rastreamento de dados compartilhados",
+        "Certeza primeiro"
+      ],
+      "used": 8
+    },
+    {
+      "id": "off",
+      "name": "Off",
+      "kicker": "NO-GC · Arquivo incorporado",
+      "title": "Sem GC e sem sacrifício em segurança.",
+      "description": "Desligue todos os serviços de GC, libere valores comuns o mais cedo possível e reutilize o armazenamento gratuito. Adequado para cenários que exigem comportamento determinístico de recursos, a família Gc irá rejeitá-lo explicitamente em tempo de compilação.",
+      "command": "vyc exe --gc=off app.vy",
+      "tags": [
+        "Serviço de GC zero",
+        "Reutilização da cadeia ociosa",
+        "recursos determinísticos"
+      ],
+      "used": 4
+    }
+  ],
+  "pages": [
+    {
+      "slug": "about",
+      "title": "Sobre VooYing-lang",
+      "summary": "Posicionamento do projeto, princípios de design e descrição da marca.",
+      "file": "content/pages/about.md"
+    },
+    {
+      "slug": "acknowledgements",
+      "title": "Referências e Agradecimentos",
+      "summary": "Obrigado às comunidades de linguagem, compilador e ferramentas que forneceram referência e inspiração para o projeto.",
+      "file": "content/pages/acknowledgements.md"
+    },
+    {
+      "slug": "community",
+      "title": "Comunidade",
+      "summary": "Aprenda, comunique-se e participe do projeto Vooying Language.",
+      "file": "content/pages/community.md"
+    },
+    {
+      "slug": "news",
+      "title": "Notícias",
+      "summary": "Lançamentos de versões, progresso do projeto e anúncios da comunidade.",
+      "file": "content/pages/news.md"
+    },
+    {
+      "slug": "license",
+      "title": "Termos gerais de licenciamento",
+      "summary": "Termos de licença para uso de cadeia de ferramentas, programas de usuário, modificações não comerciais, serviços comerciais e contribuições.",
+      "file": "content/pages/license.md"
+    }
+  ],
+  "pageContents": [
+    {
+      "id": "home",
+      "name": "primeira página",
+      "title": "Programação do sistema",
+      "accent": "Próxima possibilidade.",
+      "subtitle": "A segurança não é uma verificação complementar e o desempenho não é uma reflexão tardia. vylang integra tipos modernos, gerenciamento de memória de três níveis e um pipeline de compilação nativo para fornecer expressão clara e poderosa para software de sistema de próxima geração.",
+      "file": "content/pages/home.md"
+    },
+    {
+      "id": "features",
+      "name": "recursos de idioma",
+      "title": "Uma linguagem,",
+      "accent": "Um mundo de sistema completo.",
+      "subtitle": "Seguro por padrão, zero sobrecarga de desempenho e comprovadamente correto. 21 áreas temáticas apresentam completamente o panorama das soluções de design vylang, desde retornos multivalorados de primeira classe e contratos de quatro eixos até atuadores declarativos e computação disciplinar.",
+      "file": "content/pages/features.md"
+    },
+    {
+      "id": "lab",
+      "name": "Laboratório de línguas",
+      "title": "Mais do que assistir,",
+      "accent": "Explore com suas próprias mãos.",
+      "subtitle": "Cinco conjuntos de fatias de sintaxe vylang reais. Alterne entre exemplos para ver diferentes expressões, desde scripts concisos até simultaneidade nativa.",
+      "file": "content/pages/lab.md"
+    },
+    {
+      "id": "memory",
+      "name": "Gerenciamento de memória",
+      "title": "Um modelo de segurança.",
+      "accent": "Três estratégias de memória.",
+      "subtitle": "Dependendo do cenário, a estratégia de reciclagem pode ser diferente; os padrões de segurança nunca mudam. Clique nas engrenagens para ver como cada estratégia funciona.",
+      "file": "content/pages/memory.md"
+    },
+    {
+      "id": "concurrency",
+      "name": "Modelo de simultaneidade",
+      "title": "Antes dos milhões de tarefas,",
+      "accent": "Deixe cada passo claro primeiro.",
+      "subtitle": "O modelo unificado de corrotina sem pilha permite uma semântica clara para inicialização, suspensão, espera e cancelamento de tarefas. O envio de mensagens é recomendado por padrão, e as primitivas de sincronização de memória compartilhada também são reservadas para cenários sensíveis ao desempenho.",
+      "file": "content/pages/concurrency.md"
+    },
+    {
+      "id": "compiler",
+      "name": "compilador",
+      "title": "Cada camada,",
+      "accent": "Está tudo em suas próprias mãos.",
+      "subtitle": "A linguagem e o compilador são co-projetados para não permitir que a bagagem histórica determine o futuro. Cada estágio tem limites claros e cada transformação é bem documentada.",
+      "file": "content/pages/compiler.md"
+    },
+    {
+      "id": "roadmap",
+      "name": "Rota de evolução",
+      "title": "O projeto de hoje",
+      "accent": "A ecologia linguística de amanhã.",
+      "subtitle": "Um roteiro não é um compromisso de data de lançamento, mas uma direção de evolução arquitetônica. Cada etapa é baseada em testes completos e verificação diferencial como critérios de aceitação.",
+      "file": "content/pages/roadmap.md"
+    }
+  ]
+}

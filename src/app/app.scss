@@ -211,3 +211,21 @@ h2 { margin: 0; font: 500 clamp(38px,4vw,56px)/1.16 var(--font-display); letter-
   .final-cta { padding: 90px 20px 100px; }.final-cta h2 { font-size: 41px; }.cta-actions { align-items: center; flex-direction: column; }.cta-actions .button { width: min(100%,280px); }.cta-rings { transform: scale(.75); }.footer-links { gap: 35px; }.footer-links > div { min-width: 0; }.footer-bottom { align-items: flex-start; flex-direction: column; gap: 11px; }.footer-bottom > span:nth-child(2) { display: none; }
   .doc-backdrop { padding: 14px; }.doc-modal { max-height: calc(100vh - 28px); padding: 35px 24px 25px; }.doc-modal h2 { font-size: 34px; }.doc-modal li { font-size: 10px; }.modal-footer { gap: 15px; }
 }
+
+.lang-switcher { position: relative; }
+.lang-toggle { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 11px; border: 1px solid var(--line-bright); border-radius: 6px; background: rgba(255,255,255,.02); color: inherit; cursor: pointer; font: 600 11px var(--font-mono, monospace); letter-spacing: .4px; transition: border-color .2s, background .2s; }
+.lang-toggle:hover, .lang-switcher.open .lang-toggle { border-color: rgba(53,230,242,.5); background: rgba(53,230,242,.07); }
+.lang-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .8; }
+.lang-menu { position: absolute; top: calc(100% + 10px); right: 0; min-width: 172px; padding: 6px; border: 1px solid var(--line-bright); border-radius: 10px; background: rgba(10,14,24,.96); backdrop-filter: blur(20px); box-shadow: 0 18px 50px rgba(0,0,0,.28); z-index: 80; }
+.lang-menu button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 11px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.lang-menu button:hover { background: rgba(53,230,242,.08); }
+.lang-menu button.active { color: var(--cyan); background: rgba(53,230,242,.1); }
+.lang-menu small { font: 10px var(--font-mono, monospace); opacity: .55; }
+.theme-light .lang-menu { background: rgba(255,255,255,.98); }
+.theme-light .lang-toggle { background: rgba(255,255,255,.7); }
+@media (max-width: 640px) {
+  .header-actions { gap: 8px; }
+  .lang-toggle { height: 32px; padding: 0 8px; }
+  .lang-toggle svg { display: none; }
+  .brand-edition { display: none; }
+}

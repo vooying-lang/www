@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { ContentService } from './content.service';
 import { LandingPage } from './landing';
 
 export const routes: Routes = [
@@ -8,24 +10,13 @@ export const routes: Routes = [
   { path: 'memory', component: LandingPage, data: { page: 'memory' } },
   { path: 'concurrency', component: LandingPage, data: { page: 'concurrency' } },
   { path: 'compiler', component: LandingPage, data: { page: 'compiler' } },
-  { path: 'tooling', component: LandingPage, data: { page: 'tooling' } },
+  { path: 'tooling', loadComponent: () => import('./tooling').then((module) => module.ToolingPage) },
   { path: 'roadmap', component: LandingPage, data: { page: 'roadmap' } },
   { path: 'examples', loadComponent: () => import('./examples-center').then((module) => module.ExamplesCenter) },
   { path: 'examples/:id', loadComponent: () => import('./example-detail').then((module) => module.ExampleDetail) },
   { path: 'donate', loadComponent: () => import('./donation').then((module) => module.DonationPage) },
   { path: 'docs', loadComponent: () => import('./docs-center').then((module) => module.DocsCenter) },
-  { path: 'docs/beginner', redirectTo: 'docs/beginner/language' },
-  { path: 'docs/intermediate', redirectTo: 'docs/intermediate/language' },
-  { path: 'docs/advanced', redirectTo: 'docs/advanced/language' },
-  { path: 'docs/standard-library', redirectTo: 'docs/standard-library/containers' },
-  { path: 'docs/version-guide', redirectTo: 'docs/version-guide/attributes' },
-  { path: 'docs/vy-manual', redirectTo: 'docs/vy-manual/commands' },
-  { path: 'docs/language-manual', redirectTo: 'docs/language-manual/first-program' },
-  { path: 'docs/vyc-manual', redirectTo: 'docs/vyc-manual/commands' },
-  { path: 'docs/error-index', redirectTo: 'docs/error-index/check' },
-  { path: 'docs/cli-manual', redirectTo: 'docs/cli-manual/commands' },
-  { path: 'docs/embedded-manual', redirectTo: 'docs/embedded-manual/crabi' },
-  { path: 'docs/:level', loadComponent: () => import('./docs-level').then((module) => module.DocsLevel) },
+  { path: 'docs/:level', pathMatch: 'full', redirectTo: (params) => inject(ContentService).firstDocUrl(String(params.params['level'])) },
   { path: 'docs/:level/:id', loadComponent: () => import('./doc-detail').then((module) => module.DocDetail) },
   { path: 'pages/:slug', loadComponent: () => import('./doc-detail').then((module) => module.DocDetail), data: { custom: true } },
   { path: '**', redirectTo: '' },

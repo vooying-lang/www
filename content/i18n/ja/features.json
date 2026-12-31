@@ -1,0 +1,817 @@
+{
+  "categories": [
+    {
+      "id": "all",
+      "label": "すべての領域",
+      "shortLabel": "全て"
+    },
+    {
+      "id": "language",
+      "label": "言語と型",
+      "shortLabel": "タイプ"
+    },
+    {
+      "id": "memory",
+      "label": "メモリと安全性",
+      "shortLabel": "メモリ"
+    },
+    {
+      "id": "verification",
+      "label": "契約と検証",
+      "shortLabel": "確認する"
+    },
+    {
+      "id": "compute",
+      "label": "並行処理と計算",
+      "shortLabel": "計算する"
+    },
+    {
+      "id": "engineering",
+      "label": "エンジニアリング",
+      "shortLabel": "プロジェクト"
+    }
+  ],
+  "pillars": [
+    {
+      "icon": "shield",
+      "en": "SAFETY BY DEFAULT",
+      "title": "デフォルトで安全",
+      "description": "安全なコードには、ダングリング アクセス、範囲外、解放後の使用、初期化されていない読み取り、またはデータ競合はありません。型チェック、借用チェック、所有権とメモリ管理によって実行され、パフォーマンスとセキュリティのトレードオフがパラメータ ファイルで明示されます。",
+      "keywords": [
+        "所有",
+        "小切手を借りる",
+        "データ競合なし"
+      ],
+      "accent": "cyan",
+      "span": "wide"
+    },
+    {
+      "icon": "bolt",
+      "en": "ZERO OVERHEAD",
+      "title": "究極のパフォーマンス",
+      "description": "実行パフォーマンス、製品ボリューム、およびリソース使用量は、同じセマンティクスの最適な実装によって固定され、設計全体にわたって「ゼロ オーバーヘッド」が実行されます。",
+      "keywords": [
+        "ゼロオーバーヘッドの抽象化",
+        "ネイティブ実行"
+      ],
+      "accent": "violet",
+      "span": "wide"
+    },
+    {
+      "icon": "stack",
+      "en": "FULLY SELF-CONTAINED",
+      "title": "フルスタックの自己研究と自給自足",
+      "description": "コンパイラ パイプライン全体は自己開発されており、サードパーティへの依存関係はありません。製品とランタイムはサードパーティのバックエンド、起動コード、ランタイムに依存せず、起動、スケジューリング、メモリ管理はすべて自社開発されています。",
+      "keywords": [
+        "サードパーティへの依存関係がゼロ",
+        "ネイティブバイナリ"
+      ],
+      "accent": "blue",
+      "span": "wide"
+    },
+    {
+      "icon": "certificate",
+      "en": "PROVABLE & AUDITABLE",
+      "title": "証明可能な、検証可能な",
+      "description": "洗練されたタイプから証拠証明書に至るまで、正しさは「テスト」できるものではなく、移植可能でレビュー可能なものです。",
+      "keywords": [
+        "精製タイプ",
+        "証拠証明書"
+      ],
+      "accent": "mint",
+      "span": "half"
+    },
+    {
+      "icon": "spark",
+      "en": "COHERENT SYNTAX",
+      "title": "エレガントな構文",
+      "description": "`fn` / `let mut` / `struct` / `enum` / `match` / `impl` は、所有権と移動セマンティクスを備えた一貫した自己矛盾のないメンタル モデルを形成します。これは 1 つの画面で読みやすく、概念が予測可能です。",
+      "keywords": [
+        "一貫したメンタルモデル",
+        "1画面で読める"
+      ],
+      "accent": "pink",
+      "span": "half"
+    }
+  ],
+  "spotlights": [
+    {
+      "domainIndex": 2,
+      "kicker": "SIGNATURE 01 / MULTI-VALUE",
+      "title": "戻り値をパックしてからアンパックする必要はありません。",
+      "description": "ファーストクラスの複数値の戻りは、結果の複数成功ペイロードと連携して機能します。名前による戻り、位置選択の再配置、複数の結果の一致、成功パケットのバイト数による `?` 拡張はすべて、言語のネイティブ構造で完了します。",
+      "highlights": [
+        "名前でシャッフルして返す",
+        "`.result(1, 0)` 位置選択の再配置",
+        "`Result<T, U, E>` 複数のペイロード",
+        "汎用の複数値 `-> T, T`"
+      ],
+      "code": "fn divmod(a: i64, b: i64) -> (q: i64, r: i64) {\n    return r = a % b, q = a / b;   // 按名乱序，提交按签名位序\n}\n\nfn parse_pair(s: str) -> Result<i64, usize, str>;\n\nfn demo(input: str) -> Result<i64> {\n    let q, r = divmod(100, 7);\n    let value, consumed = parse_pair(input)?; // ? 按成功包元数展开\n\n    match divmod(q, r) {\n        next, 0 if next > 0 => Ok(next * 100),\n        _, rem => Ok(rem),\n    }\n}",
+      "file": "multi-value.vy",
+      "accent": "cyan"
+    },
+    {
+      "domainIndex": 5,
+      "kicker": "SIGNATURE 02 / REFINEMENT",
+      "title": "範囲制約を型自体に書き込むようにします。",
+      "description": "タイプはデータの形状だけでなく、データが満たす条件も記述します。証明可能な境界チェックはコンパイル時に排除され、`#[prove]` を使用して厳密な証明の扉を開くこともできます。",
+      "highlights": [
+        "`where self in 0..=100`",
+        "分岐条件付きコンパイル時の伝播",
+        "証明可能なチェックでは実行時のオーバーヘッドがゼロ",
+        "`#[prove]` 厳重防水ドア"
+      ],
+      "code": "type Pos = i64 where self > 0;\ntype Pct = i64 where self in 0..=100;\n\nfn scale(x: i64 where x > 0, pct: Pct) -> i64 {\n    x * pct / 100\n}\n\nfn demo(x: i64) -> i64 {\n    if x > 0 {\n        let p: Pos = x;      // 编译期证明，无运行期检查\n        return scale(p, 85);\n    }\n    0\n}\n\n#[prove]\nfn certified_div(a: i64, b: i64 where b != 0) -> i64 {\n    a / b\n}",
+      "file": "refinement.vy",
+      "accent": "mint"
+    },
+    {
+      "domainIndex": 6,
+      "kicker": "SIGNATURE 03 / CONTRACTS",
+      "title": "行為、使用、パフォーマンス、およびエラーは合意です。",
+      "description": "契約は言語レベルの契約です。前提条件は減らすことしかできず、事後条件は強化することしかできません。呼び出しのリズムとパフォーマンスの意図は、コメントにとどまるのではなく、ステートメントに書き込まれ、実装によって実現されます。",
+      "highlights": [
+        "フロントリダクション/ポストエンハンスメント",
+        "`repeat self`利用契約",
+        "`exactly_once` リソース セマンティクス",
+        "検証可能なパフォーマンスの意図"
+      ],
+      "code": "trait Parser {\n    #[requires(!s.is_empty())]\n    #[ensures(r => r.ok)]\n    fn parse(s: str) -> Result<i64, usize, str>;\n}\n\ncontract Cache::get { repeat self; }\ncontract Session::close { consume self; exactly_once; }\n\ncontract performance fold_perf {\n    direct f;\n    inline f;\n    no_alloc f.environment;\n}\n\ncontract par_map { share f across workers; }",
+      "file": "contracts.vy",
+      "accent": "violet"
+    },
+    {
+      "domainIndex": 3,
+      "kicker": "SIGNATURE 04 / MEMORY",
+      "title": "全自動リサイクルから完全 GC フリーまで。",
+      "description": "同じ言語で 3 つのレベルのメモリ戦略がカバーされており、ソース コードのセマンティクスは一貫しています。決定的な破壊により、リソースの解放タイミングが予測可能になり、共有データとコンパクトなビット レイアウトが適切な場所に配置されます。",
+      "highlights": [
+        "自動: ドライバーのリサイクルを証明する",
+        "明示的: できるだけ早くリリースを決定する",
+        "オフ: GC リソース バジェットがゼロ",
+        "ブロックテールの決定的破壊"
+      ],
+      "code": "scope {\n    let f = File::open(\"data.txt\");\n    // 离开 scope 时自动析构，释放时机确定\n}   // 资源早释放也可用 arena 限定生命周期\n\nenum List {\n    Nil,\n    Cons(i64, Box<List>),\n}\n\nlet r = Rc::new(List::Nil);\nlet w = r.downgrade();\nmatch w.upgrade() {\n    Some(h) => println(\"alive\"),\n    None => println(\"released\"),\n}\n\nlet packed: u4 = 15;   // 子位宽标量打包存储",
+      "file": "memory-modes.vy",
+      "accent": "blue"
+    },
+    {
+      "domainIndex": 7,
+      "kicker": "SIGNATURE 05 / EFFECTS",
+      "title": "副作用はシグネチャに書き込まれ、実装では隠蔽されなくなりました。",
+      "description": "効果線は関数タイプ ID の一部です。インターフェイスは効果の上限を宣言しており、実装は収束することしかできません。非同期セマンティクスとエフェクト セマンティクスは、同じ一連のキャンセル、クリーンアップ、ロギング メカニズムを共有します。",
+      "highlights": [
+        "`with {Log, Async}` エフェクトライン",
+        "impl 効果 ⊆ 特性の上限",
+        "`async fn` は `with {Async}` と同等です",
+        "逆作成シーケンスのクリーンアップに失敗しました"
+      ],
+      "code": "fn handler(x: i64) -> i64 with {Async} {\n    x + 1\n}\n\ntrait Service {\n    fn handle(req: Req) -> Resp with {Log, Async};\n    // impl 的实际效果 ⊆ trait 声明\n}\n\nfn main() {\n    let fns: [async fn(i64) -> i64] = [handler];\n    let _ = fns[0];\n}",
+      "file": "effects.vy",
+      "accent": "pink"
+    },
+    {
+      "domainIndex": 13,
+      "kicker": "SIGNATURE 06 / PARAMETER PACKS",
+      "title": "アトミック プログラミングで一流市民になりましょう。",
+      "description": "パラメーター パッケージは、型レイヤーと値レイヤーを通じて実行されます。つまり、任意のアリティ転送、型レベルのインデックス付けと算術演算、マージン バインディング、コンパイル時のフィルター導出と型リフレクション、および一貫した構文のセットです。",
+      "highlights": [
+        "`Ts...` 任意拡張",
+        "`Ts[Ts.len() - 1]`インデックス",
+        "`let (head, tail...)` マージン バインディング",
+        "推論的なコンパイル時のフィルタリング"
+      ],
+      "code": "fn apply<R, ...Ts>(f: fn(Ts...) -> R, ...args: Ts) -> R {\n    f(args...)\n}\n\nfn first<Ts...>(args...: Ts...) -> Ts[0] {\n    args[0]\n}\n\nfn nth<const I: usize, Ts...>(args...: Ts...) -> Ts[I] {\n    args[I]\n}\n\nfn tail<Ts...>(args...: Ts...) -> (for T, i in Ts if i > 0 => T)...;\n\nfn demo() {\n    let a = first(42, true);\n    let (head, rest...) = (1, 2, 3);\n    let doubled = (for inline v in rest => v + v);\n}",
+      "file": "parameter-packs.vy",
+      "accent": "cyan"
+    }
+  ],
+  "spotlightLabels": [
+    "ファーストクラスの複数値の戻り値",
+    "改良タイプと証明",
+    "4軸コントラクトシステム",
+    "第3レベルの記憶と破壊",
+    "エフェクターシステム",
+    "パラメータパックと要素"
+  ],
+  "domains": [
+    {
+      "index": 1,
+      "id": "language-fundamentals",
+      "category": "language",
+      "title": "基本言語",
+      "en": "LANGUAGE FUNDAMENTALS",
+      "lead": "幅は型の一部です。タプル、文字列、クロージャ、条件付きチェーンは、軽量で日常的な表現を形成します。",
+      "points": [
+        "**固定幅タイプ モデル**: 整数 `i8..i256` / `u8..u256` / `usize` / `isize` (1/2/4 ビットのサブビット幅ファミリーもあります)、浮動小数点 `f16` / `bf16` / `f32` / `f64` / `f128` および `f8` 低精度ファミリー -各値のサイズは型の一部です。",
+        "**リテラルサフィックス固定幅 + 適応推論**: `1u8`、`1.5f32`;文脈に応じて推測される接尾辞はありません。任意の基数、大きな整数、および拡張浮動小数点テキストのフルスペクトルのサポート。",
+        "**同じ幅の操作**: 幅全体にわたる明示的な `as`。幅の変更はコード内で明確に表示されます。",
+        "**タプル第一級市民、`str` 共有ハンドル**: 複数コンポーネントの値の取得は安価です。文字列のスプライスとコピーでは、元の値は消費されません。",
+        "**クロージャと統合呼び出し可能モデル**: 明示的なキャプチャ戦略、関数値、および高次関数が 1 つに統合されています。",
+        "**条件付きチェーン**: `if let ... && ...`、`while let` およびマッチ ガード チェーン。バインド範囲は明確です。"
+      ],
+      "tags": [
+        "i256",
+        "f128",
+        "u4",
+        "タプル",
+        "閉鎖",
+        "if let"
+      ],
+      "accent": "cyan",
+      "code": "fn divmod(a: i64, b: i64) -> (i64, i64) {\n    (a / b, a % b)\n}\n\nfn main() -> i64 {\n    let dm = divmod(17, 5);\n    let double = |x: i64| x * 2;\n    let t = \"prefix\" + \"suffix\";   // 拼接复制不消耗原字符串\n    match dm.0 {\n        0 => println(\"zero\"),\n        3 => println(\"three\"),\n        _ => println(\"other\"),\n    };\n    0\n}",
+      "file": "fundamentals.vy"
+    },
+    {
+      "index": 2,
+      "id": "multi-value-return",
+      "category": "language",
+      "title": "エラー処理と複数の値の戻り値",
+      "en": "MULTI-VALUE & RESULT",
+      "lead": "署名機能: 参照テンプレート コードは、言語のネイティブ形式に直接置き換えられます。",
+      "points": [
+        "**`?` 演算子**: エラーが早期に返され、オーバーヘッドはゼロです。複数成功したペイロード `Result` に適用される場合、成功したパケット要素の数に応じて拡張されます。",
+        "**ファーストクラスの複数値の戻り値**: 匿名/名前付き/名前によるシャッフル、構造化、位置選択の再配置、複数の結果 `match`、クロージャー、および汎用の複数値チェーンは一貫しています。",
+        "**結果の複数成功ペイロード**: 「値 + 消費された長さ」などのパーサー形式は、言語のネイティブ構造になります。"
+      ],
+      "tags": [
+        "Result<T, U, E>",
+        "?",
+        ".result()",
+        "複数の結果が一致する"
+      ],
+      "accent": "cyan",
+      "code": "fn divmod(a: i64, b: i64) -> (q: i64, r: i64) {\n    return r = a % b, q = a / b;\n}\nlet q, r = divmod(100, 7);                 // 多值解构\nlet rr, qq = divmod(100, 7).result(1, 0);  // 选位重排\n\nmatch divmod(10, 2) {\n    q, r if r == 0 => q * 100,\n    _, r => r,\n}\n\nfn parse_pair(s: str) -> Result<i64, usize, str>;\nlet value, consumed = parse_pair(input)?;\n\nfn duplicate<T>(v: T) -> T, T { return v, v; }   // 泛型多值",
+      "file": "multi-value-full.vy"
+    },
+    {
+      "index": 3,
+      "id": "memory-management",
+      "category": "memory",
+      "title": "メモリ管理: 3 段階の GC と決定的破壊",
+      "en": "MEMORY & DETERMINISTIC DROP",
+      "lead": "「全自動リサイクル」から「完全非リサイクル」までをカバーし、破壊タイミングを把握・予測可能。",
+      "points": [
+        "**自動ファイル**: プルーフ ドライバー。メモリの大部分は実行時のオーバーヘッドがゼロで、完全に回復された場合にのみリサイクルされます。",
+        "**明示的ファイル**: 共通名はできるだけ早く決定的に解放され、GC ヒープには真に共有されたデータのみが含まれます。",
+        "**オフ ファイル**: GC はまったくありません。リソース バジェットがこのファイルに固定されます。",
+        "**決定的破壊**: ブロックの末尾は自動的に破壊されます。 `scope` / `arena` は、ライフサイクルをさらに制限し、事前にリソースを解放できます。",
+        "**所有および共有ハンドル**: `Box<T>` は再帰型を自然に書き込み可能にし、`Rc` / `Weak` および `Gc<T>` / `GcCell<T>` は共有データを運びます。",
+        "**ビットレベルのコンパクトさとリージョン構成**: `u4` およびその他のサブビット幅のスカラー パック ストレージ。`BitSlice` ビット スライシング、リージョン ライフ サイクル構成、およびリージョン レベルのパフォーマンス アカウンティングをサポートします。"
+      ],
+      "tags": [
+        "auto / explicit / off",
+        "Box<T>",
+        "Rc / Weak",
+        "BitSlice",
+        "arena"
+      ],
+      "accent": "blue",
+      "flow": [
+        "オート・プルーフドライバー",
+        "明示的・できるだけ早くリリース",
+        "オフ · GC はまったくありません"
+      ],
+      "code": "scope {\n    let f = File::open(\"data.txt\");\n    // 块尾自动析构，时机确定\n}\n\nenum List { Nil, Cons(i64, Box<List>) }\n\nfn share() {\n    let r = Rc::new(42);\n    let w = r.downgrade();\n    match w.upgrade() {\n        Some(h) => println(\"shared\"),\n        None => println(\"dropped\"),\n    };\n}\n\nlet x: u4 = 15;   // 位级紧凑布局",
+      "file": "memory.vy"
+    },
+    {
+      "index": 4,
+      "id": "types-traits-dyn",
+      "category": "language",
+      "title": "型システム: ジェネリック、トレイト、dyn",
+      "en": "GENERICS, TRAITS & DYN",
+      "lead": "フィールド コントラクト、特殊なディスパッチ、動的オブジェクトは自由に組み合わせられ、抽象化には表現力と明確な境界の両方が備わっています。",
+      "points": [
+        "**ジェネリックの全範囲**: 関数/構造体/列挙型/共用体/デフォルト パラメーター/関連型/特性がすべてサポートされています。式と明示的なパラメータは、曖昧さなく統一された方法で記述されます。",
+        "**特性システム**: スーパー特性継承 (バンド診断)、ダイアモンド継承は合法、関連型、特性フィールド宣言 (フィールドはコントラクトであり、保存されません)、汎用特性エイリアス、デフォルト メソッド、およびフィールド転送。",
+        "**汎用 impl 特殊化**: より狭いサブセットによりより具体的な実装が提供され、`refine impl` により最も具体的な実装が優先され、欠落しているメソッドは自動的にフォールバックされます。",
+        "**`dyn` 特性オブジェクト**: 単一/複数の特性セット、汎用特性オブジェクト、クロストレイトのプローブと変換、スーパートレイトのアップキャスト、vtable フィールドの読み取り、値によるセルフ、`-> Self` クローニング、ハンドラー化 (`Rc` / `Arc` / `Gc<dyn T>` / `Weak<dyn T>`)、および静的 dyn。",
+        "**反復子**: 静的プロトコル `next(&mut self) -> Option<T>`、コンビネータ、および `for x in it` オールパス。"
+      ],
+      "tags": [
+        "特性フィールド",
+        "refine impl",
+        "dyn A + B",
+        "forward",
+        "関連タイプ"
+      ],
+      "accent": "violet",
+      "code": "trait HasXY { x: i64; y: i64; }\nimpl HasXY for P2 {}\nfn area<T: HasXY>(t: T) -> i64 { t.x * t.y }\n\ntrait TextIo<T> = Reader<T> + Writer<T>;\nimpl Shape for Buffer { forward self.inner; }\n\nimpl<T> Show for Cell<T> { fn show(&self) {} }\nrefine impl Show for Cell<i64> { fn show(&self) {} }\n\nfn demo(rect: Rect, c: dyn A + B) {\n    let d: dyn Draw<i64> = rect;\n    d.draw();\n    let m: dyn A + B = c;\n    m.fa(); m.fb();\n    let a: dyn A = m;\n    match d as B { Some(ob) => ob.fb(), None => () }\n\n    let map = HashMap<i64, i64>::new();\n    for x in v.into_iter() { sum = sum + x; }\n}",
+      "file": "traits-dyn.vy"
+    },
+    {
+      "index": 5,
+      "id": "refinement-proofs",
+      "category": "language",
+      "title": "洗練された型と証明システム",
+      "en": "REFINEMENT TYPES & PROOFS",
+      "lead": "範囲制約は型に書き込まれ、ゼロコスト除去を証明できるようにチェックでき、厳密にゲートすることもできます。",
+      "points": [
+        "**値の範囲はタイプです**: `type Pos = i64 where self > 0` タイプは「それが何であるか」と「それが何を満たしているか」を同時に説明します。",
+        "**統合境界チェック**: エイリアスと関数パラメーターの `where` 制約は、割り当て、呼び出し、および戻りの境界の一貫性がチェックされます。",
+        "**証明主導型の削除**: インターバル証明機能は、コンパイル時に証明可能なチェックを削除し、実行時チェック コードを生成しません。",
+        "**`#[prove]` 厳密な証明ゲート**: 関数内のすべてのチェックはコンパイル時に証明される必要があります。証明されない場合、コンパイルは失敗します。"
+      ],
+      "tags": [
+        "where self",
+        "#[prove]",
+        "間隔証明",
+        "費用ゼロの検査"
+      ],
+      "accent": "mint",
+      "code": "type Pos = i64 where self > 0;\ntype Pct = i64 where self in 0..=100;\nfn scale(x: i64 where x > 0, pct: Pct) -> i64 { x * pct / 100 }\n\nfn checked(x: i64) -> i64 {\n    if x > 0 {\n        let p: Pos = x;       // 编译期证明，无运行期检查\n        return scale(p, 90);\n    }\n    0\n}\n\n#[prove]\nfn certified_div(a: i64, b: i64 where b != 0) -> i64 {\n    a / b\n}",
+      "file": "refinement-full.vy"
+    },
+    {
+      "index": 6,
+      "id": "contracts",
+      "category": "verification",
+      "title": "契約体系：4軸合意",
+      "en": "BEHAVIOR, USAGE & PERFORMANCE",
+      "lead": "動作、使用状況、パフォーマンス、エラーの 4 つの軸がプロトコル化され、インターフェイスと実装の間の乖離が設計期間中に明らかになります。",
+      "points": [
+        "**動作規約**: `#[requires]` 事前条件の impl は減少のみ可能、`#[ensures]` 事後条件の impl は増加のみ可能、方向性はコンパイル時にチェックされます。",
+        "**使用契約**: `contract Type::method` は、`repeat self` や `consume self; exactly_once;` などの合法的な使用を宣言します。",
+        "**パフォーマンス契約**: `direct`、`inline`、`no_alloc` およびクロスワーカー共有の意図がコードに入力され、検証によって履行されることが保証されます。",
+        "**ディープ スタティック アカウンティング**: サポートされている呼び出し機能と排他的再入アカウンティング、戻り値保存概要分析、構造化モビリティ/共有可能性解決 (正確なフィールド パス診断付き)、リリース プロトコル、および 5 種類のトラバーサル プラン検証。"
+      ],
+      "tags": [
+        "requires / ensures",
+        "exactly_once",
+        "no_alloc",
+        "再入国会計"
+      ],
+      "accent": "violet",
+      "code": "trait Parser {\n    #[requires(!s.is_empty())]\n    #[ensures(r => r.ok)]\n    fn parse(s: str) -> Result<i64, usize, str>;\n}\n\ncontract Cache::get { repeat self; }\ncontract Session::close { consume self; exactly_once; }\n\ncontract performance fold_perf {\n    direct f;\n    inline f;\n    no_alloc f.environment;\n}\ncontract par_map { share f across workers; }",
+      "file": "contracts-full.vy"
+    },
+    {
+      "index": 7,
+      "id": "effects",
+      "category": "verification",
+      "title": "エフェクターシステム",
+      "en": "EXPLICIT EFFECT ROWS",
+      "lead": "副作用はシグネチャの明示的な部分であり、表示され、制約可能で、構成可能であり、実行時のセマンティクス全体に渡されます。",
+      "points": [
+        "**効果行は型識別です**: `with {Async}` は、関数の実行可能な副作用を型署名の一部にします。",
+        "**効果の上限制約**: 特性は `with {Log, Async}` 上限を宣言しており、impl の実際の効果はその上限のサブセットである必要があります。",
+        "**非同期と同型**: `async fn` は `with {Async}` と同等の形式であり、クロージャと関数配列に均一に直接注釈を付けることができます。",
+        "**実行時の一貫したセマンティクス**: タスクのキャンセル、トレースのクリーンアップ、および効果ログは、同じセマンティクスのセットに従って実行されます。障害のクリーンアップは、ブロック順と作成順の逆で実行されます。"
+      ],
+      "tags": [
+        "with {Async}",
+        "効果の上限",
+        "async fn",
+        "キャンセルしてクリーンアップする"
+      ],
+      "accent": "pink",
+      "code": "fn handler(x: i64) -> i64 with {Async} {\n    x + 1\n}\n\ntrait Service {\n    fn handle(req: Req) -> Resp with {Log, Async};\n}\n\nfn build_handlers() {\n    let fns: [async fn(i64) -> i64] = [handler];\n}",
+      "file": "effects-full.vy"
+    },
+    {
+      "index": 8,
+      "id": "verification-evidence",
+      "category": "verification",
+      "title": "検証および証拠システム",
+      "en": "VERIFICATION & EVIDENCE",
+      "lead": "単一の機能からプログラム全体に至るまで、検証証拠は層ごとに蓄積され、移植可能でレビュー可能です。",
+      "points": [
+        "**部分検証者**: セマンティック コントラクトと証拠が機能レベルでチェックされ、`vyc explain` は機械可読レポートを出力します。",
+        "**契約含意ルール**: `requires` / `ensures` 含意の方向と間隔の制約を均一に検証するための組み込みの参照推論ルール。",
+        "**証拠証明書**: 検証の結論は、セキュリティのデモンストレーションと監査チェーンをサポートするために、コーパス、メトリクス、信頼のルート、ルート理論を記録した証明書に固められます。",
+        "**ポータブルな信頼**: 証拠はビルド ログに残るだけでなく、製品やモジュールとともに渡され、いつでも確認できます。"
+      ],
+      "tags": [
+        "部分的な検証",
+        "契約の意味",
+        "証拠証明書",
+        "vyc explain"
+      ],
+      "accent": "mint",
+      "code": "// 契约与精化约束共同进入函数级证据\ntype NonZero = i64 where self != 0;\n\n#[prove]\nfn normalize(value: i64, divisor: NonZero) -> i64 {\n    value / divisor\n}",
+      "file": "evidence.vy",
+      "note": "vyc Explain を実行すると、監査または外部ツールで使用できるように、機械可読な契約および証明調整レポートがエクスポートされます。"
+    },
+    {
+      "index": 9,
+      "id": "concurrency-executors",
+      "category": "compute",
+      "title": "同時実行性、エグゼキュータおよび並列処理",
+      "en": "ASYNC, EXECUTORS & PARALLELISM",
+      "lead": "ランタイム トポロジは、タスクのスケジューリング、期限、並列データ フローの明確なセマンティクスを備えた型付きプログラム テキストです。",
+      "points": [
+        "**非同期/待機およびタスク**: 非同期 fn、非同期クロージャ、`spawn` タスクおよび `JoinHandle`、キャンセルおよびカットオフライン ラインは完全に調整されています。",
+        "**宣言型エグゼキューター**: 名前付きプール、`percore`、スチールされたスケジューリング、制限されたキュー、実際の CPU トポロジに従ったマテリアライゼーション、ペグされたコア、NUMA レイアウトの選択、可観測性 (統計/トレース) がすべて利用可能です。",
+        "**実行検証可能**: プランのハッシュ証明、真のリプレイ、および改ざん防止機能により、実行トポロジをレビュー可能にします。",
+        "**データ並列処理と共有セキュリティ**: `pfor` データ並列処理は第一級のステートメントです。チャネル メソッド ベースの送受信は値によって所有権を転送し、アトミック操作ファミリーとロックが共有メモリ セキュリティ ベースを形成します。",
+        "**ライフサイクルとアクター**: 借用した参照はタスクをまたぐことはできず、生存関係は型システムによって保証されます。アクター プロトコル、ドメイン パーティショニング、弱いメモリ同期は、分散メモリと共有メモリの 2 つの同時実行象限をカバーします。"
+      ],
+      "tags": [
+        "executor",
+        "spawn on ... within",
+        "pfor",
+        "JoinHandle",
+        "NUMA"
+      ],
+      "accent": "blue",
+      "code": "executor io { workers: 2, queue: 16, policy: stealing }\n\nasync fn run(ch: Channel<i64>) -> Result<i64> {\n    let h = spawn work() on io within 50ms;\n    println(h.wait().await?);   // DeadlineExceeded / Cancelled\n\n    ch.send(1).await;\n    let msg = ch.recv().await?;\n    Ok(msg)\n}\n\npfor i in 0..n { a[i] = b[i] + c[i]; }",
+      "file": "executor.vy"
+    },
+    {
+      "index": 10,
+      "id": "simd-gpu",
+      "category": "compute",
+      "title": "SIMD ベクトルと GPU コンピューティング",
+      "en": "SIMD VECTORS & GPU KERNELS",
+      "lead": "ベクターとカーネル関数は言語の組み込み機能であり、外部の組み込みアセンブリを必要としません。",
+      "points": [
+        "**SIMD フル マトリックス**: `{i, u, f}{8..64}x{...}` (64 ～ 512 ビット ベクトル幅)、ゼロコストでのスカラー自動スプラットをカバーします。",
+        "**強いタイプのマスクとレーン操作**: 比較により、強いタイプのマスク、`blend` ルーティング、`reduce_sum` 削減、`shuffle::<...>()` レーン再配置が生成されます。",
+        "**GPU カーネル機能**: `#[gpu]` マークのカーネル機能。`GpuBuf<T>`、`gpu.tid()`、`gpu_shared` ブロックレベル共有メモリと、`gpu_launch` を通じて起動される `gpu.barrier()` をサポートします。",
+        "**シミュレーションとネイティブ デュアル パス**: ロックステップ シミュレーションの実行とネイティブ SPIR-V エミッションをサポートします。シミュレーション中のデータ競合はランタイム エラーであり、9 種類のアトミック RMW と収束値の戻りをサポートします。"
+      ],
+      "tags": [
+        "f64x4",
+        "mask64x4",
+        "#[gpu]",
+        "SPIR-V",
+        "gpu_launch"
+      ],
+      "accent": "pink",
+      "code": "fn vector_demo() {\n    let a: f64x4 = [1.0, 2.0, 3.0, 4.0];\n    let m: mask64x4 = a > 2.0;\n    let t = m.blend(a, f64x4::zeros());\n    println(a.reduce_sum());\n    a.shuffle::<0, 2, 1, 3>();\n}\n\n#[gpu]\nfn kern(xs: GpuBuf<i64>, n: i64) -> i64 {\n    let i = gpu.tid();\n    let s = gpu_shared::<i64>(32);\n    gpu.barrier();\n    xs[i]\n}\n\nfn launch(xs: GpuBuf<i64>) {\n    gpu_launch(kern, 4, 128, xs, 512);\n}",
+      "file": "simd-gpu.vy"
+    },
+    {
+      "index": 11,
+      "id": "scientific-domains",
+      "category": "compute",
+      "title": "主題分野: 科学コンピューティング組み込み",
+      "en": "SCIENTIFIC DOMAINS",
+      "lead": "物理的寸法、正確な有理数、化学式は、言語本来の表現の一部となっています。",
+      "points": [
+        "**物理ドメイン**: `domain physics` には自動導出および計算用のユニットが組み込まれており、`1/2 · m · v²` は寸法チェックに直接参加します。",
+        "**数学ドメイン**: `domain mathematics` は、浮動小数点近似 (`1/3 + 1/6 = 1/2`) の代わりに正確な有理数を使用し、セット、行列、および合計をサポートします。",
+        "**化学ドメイン**: `domain chemistry` は、化学式分析と組成表現を提供します。",
+        "**2 つの数値システムは補完的です**: この言語には `unit`/`to` 単位系と精密/記号数学フィールドが組み込まれており、標準数値ライブラリ (`math::sqrt` など) は一般的な浮動小数点数値計算を提供します。"
+      ],
+      "tags": [
+        "domain physics",
+        "正確な有理数",
+        "unit / to",
+        "domain chemistry"
+      ],
+      "accent": "cyan",
+      "code": "let energy = domain physics {\n    m = 2 kg;\n    v = 3 m / 2 s;\n    1/2 · m · v²        // 单位自动推导与核算\n};\n\nlet exact = domain mathematics {\n    1/3 + 1/6           // 精确有理数：1/2\n};\n\ndomain chemistry {\n    // 化学式解析\n};",
+      "file": "domains.vy"
+    },
+    {
+      "index": 12,
+      "id": "metaprogramming",
+      "category": "compute",
+      "title": "メタプログラミング: マクロ、コンプタイム、派生",
+      "en": "MACROS, COMPTIME & DERIVE",
+      "lead": "宣言マクロ、コンパイル時の実行、および自動導出はすべて機能し、実行時に残留物を残しません。",
+      "points": [
+        "**宣言マクロ**: すべての項目、ステートメント、式、および型ビットが渡され、`$(...)` 反復展開およびローカル マクロがサポートされます。",
+        "**`comptime`**: 手続き型メタプログラミングはコンパイル時に実行され、計算結果はコンパイル時定数に固定化され、実行時には残差がゼロになります。",
+        "**`derive`**: 構造体派生 `Clone` には手書きの注釈機能がありません。手書きの `impl` は常に自動導出より優先されます。"
+      ],
+      "tags": [
+        "macro",
+        "comptime",
+        "#[derive]",
+        "動作中の残留物ゼロ"
+      ],
+      "accent": "violet",
+      "code": "macro twice { (x) => (x + x) }\nlet y = twice!(21);\n\ncomptime fn squares() -> [i64; 8] {\n    let mut out = [0; 8];\n    for i in 0..8 { out[i] = i * i; }\n    out\n}\nstatic SQ: [i64; 8] = squares();\n\n#[derive(clone, copy)]\nstruct P { x: i64, y: i64 }",
+      "file": "metaprogramming.vy"
+    },
+    {
+      "index": 13,
+      "id": "parameter-packs",
+      "category": "language",
+      "title": "パラメータパックと汎用複数値",
+      "en": "PARAMETER PACKS & VARIADICS",
+      "lead": "アトミック プログラミングの第一級市民権: 型パッケージ、値パッケージ、導出は同じ一連のルールの下で機能します。",
+      "points": [
+        "**任意の番号転送**: `...Ts` / `...args` および `f(args...)` は、完全な関数署名転送をサポートします。",
+        "**タイプレベルのインデックス付けと算術演算**: `Ts[0]`、`Ts[Ts.len() - 1]`、および `const I: usize` の戻り値の型はコンパイル時に正確に選択されます。",
+        "**マージン バインディングとパケット スプライシング**: タプル モードは `let (head, tail...) = args` をサポートし、`concat` は 2 種類のパケットを接続できます。",
+        "**型/値レイヤーの導出**: `(for T, i in Ts if i > 0 => T)` はコンパイル時のフィルター処理をサポートし、`for inline v in args` は値の変換を完了します。",
+        "**型リフレクション**: `unpack_type(T)` は、タプル型を要素パラメーター パックに逆アセンブルします。"
+      ],
+      "tags": [
+        "Ts...",
+        "Ts.len()",
+        "余白綴じ",
+        "for T, i in Ts",
+        "unpack_type"
+      ],
+      "accent": "cyan",
+      "code": "fn apply<R, ...Ts>(f: fn(Ts...) -> R, ...args: Ts) -> R { f(args...) }\napply(add, 3, 4);\n\nfn first<Ts...>(args...: Ts...) -> Ts[0] { args[0] }\nlet a = first(42, true);\n\nfn last_of<Ts...>(args...: Ts...) -> Ts[Ts.len() - 1];\nfn nth<const I: usize, Ts...>(args...: Ts...) -> Ts[I] { args[I] }\nlet (head, tail...) = args;\n\nfn concat<As..., Bs...>(a: (As...), b: (Bs...)) -> (As..., Bs...);\nfn tail<Ts...>(args...: Ts...) -> (for T, i in Ts if i > 0 => T)...;\nlet doubled = (for inline v in args => v + v);\nunpack_type(T);",
+      "file": "parameter-packs-full.vy"
+    },
+    {
+      "index": 14,
+      "id": "extended-numerics",
+      "category": "language",
+      "title": "高精度化と数値拡張",
+      "en": "EXTENDED NUMERICS",
+      "lead": "1 ビット整数から f128、大きな整数、正確な有理数まで、1 つの型システムですべてをカバーします。",
+      "points": [
+        "**大きな整数**: 任意の精度の整数は固定幅の上限を突破し、暗号化、科学計算、正確な計数のニーズを満たします。",
+        "**拡張浮動小数点**: `f128` 10 進数の正確な浮動小数点テキスト処理により、高精度 10 進数入力が誤って丸められることがなくなります。",
+        "**最短往復書式設定**: 「読み戻すことと書き出すことは等しい」ことを確認し、テキストのシリアル化によって数値の精度が失われないようにします。",
+        "**数値レイヤーと型レイヤーのコラボレーション**: 1/2/4 ビット幅、`u256`、`f128`、大きな整数および正確な有理数は、統一された型システムを共有します。"
+      ],
+      "tags": [
+        "大きな整数",
+        "f128",
+        "正確な小数",
+        "最短往復"
+      ],
+      "accent": "mint",
+      "code": "let ratio: f128 = 0.1f128;   // 十进制精确浮点文本\n\nfn bit_packing() {\n    let flags: u4 = 15;\n    let small: i2 = -2;\n    let wide: u256 = (1u256 << 128) + 1u256;   // 后缀定宽，宽度变化显式可见\n}",
+      "file": "numerics.vy"
+    },
+    {
+      "index": 15,
+      "id": "project-engineering",
+      "category": "engineering",
+      "title": "エンジニアリングとプロジェクトの組織",
+      "en": "MODULES, VERSIONS & TOOLCHAIN",
+      "lead": "単一ファイルのスクリプトからマルチパッケージのワークスペースに至るまで、可視性、言語バージョン、依存関係の信頼に対する制度的な答えがあります。",
+      "points": [
+        "**5 ユニット モデル**: `workspace` / `package` / `mod` / `interface` / `artifact` (クリア層付き)。",
+        "**3 つの状態の可視性**: `priv` (モジュール サブツリー) / デフォルト (パッケージ内) / `pub` (パッケージ外)。",
+        "**地域バージョン ステートメント**: `#[lang_version]` および `#[require_dep]` は、言語バージョンと依存関係の承認モジュールをモジュールごとに宣言します。古いシリーズの動作は凍結されており、アップグレードは安全に共存できます。",
+        "**完全なツール チェーン**: `vyc check/run/exe/test/parse/expand/asm` および `vy build`;依存関係管理カバレッジの追加 / 更新 / 古い / 監査 / sbom / trust / abi-diff;解釈可能なビルド (`--explain` / `--reproduce` / `--matrix`)、組み込みのテスト フレームワーク、および二重実装の差分検証をサポートします。",
+        "**ライフ サイクル アノテーション**: 名前付きライフ サイクルと存続期間が利用可能、推論優先、ゼロ アノテーションがデフォルトです。高次ポリモーフィズムは、コール ポイントのインスタンス化をサポートします。"
+      ],
+      "tags": [
+        "priv / pub",
+        "#[lang_version]",
+        "ID システムを使用する",
+        "--reproduce",
+        "#[test]"
+      ],
+      "accent": "blue",
+      "code": "mod a, b, c;\npriv fn secret() -> i64 { 1 }\nuse vooying/geom;\nuse ~geom_legacy as legacy;\n\n#[lang_version(\"0.18.0\")]\n#[require_dep(\"vooying/geom@>= 1.0.0, < 2.0.0\")]\nmod compat {}\n\nfn f<'a>(x: &'a mut T) -> &'a T;\nfn g(s: str) -> str { s }\n\n#[test]\nfn divmod_works() {\n    let q, r = divmod(17, 5);\n    assert(q == 3 && r == 2);\n}",
+      "file": "engineering.vy"
+    },
+    {
+      "index": 16,
+      "id": "stdlib-ecosystem",
+      "category": "engineering",
+      "title": "標準ライブラリ、エコロジー、静的埋め込み",
+      "en": "CORE, ALLOC, STD & EMBEDDING",
+      "lead": "3 つのファイルのライブラリ ドメインをインポートしてすぐに使用でき、API セマンティクスが統合され、デプロイメントを 1 つのファイルに統合できます。",
+      "points": [
+        "**3 レベルのライブラリ ドメイン**: `core` (割り当て基本サーフェスなし) / `alloc` (Vec、イテレーター、Deque、HashMap、およびその他の割り当てコンテナー) / `std` (完全な標準サーフェス)、インポートなしですぐに使用できます。",
+        "**公式ライブラリ セットとエコロジー**: 公式プリインストール ライブラリ セット `vykit` は、エコロジカル名前空間と並行して開発され、一般ライブラリは 1 つのライブラリ、1 つのプロジェクト、1 つのリストに従います。",
+        "**標準アラインメント規律**: ライブラリ API の命名、署名、戻り形式は統一されたセマンティック仕様に従っており、フェイルファストの位置については十分に文書化されています。",
+        "**静的リソースの埋め込み**: コンパイル中に、バイナリ アセットが型付き定数として製品に埋め込まれ、単一のファイルにデプロイされます。"
+      ],
+      "tags": [
+        "core / alloc / std",
+        "vykit",
+        "HashMap",
+        "embed_file"
+      ],
+      "accent": "mint",
+      "code": "fn build_index() {\n    let mut scores = HashMap::<str, i64>::new(); // 容器零导入即用\n    scores.insert(\"vylang\", 1);\n\n    let manifest = embed_file(\"vy.toml\");       // 编译期嵌入产物\n    println(manifest);\n}",
+      "file": "stdlib.vy"
+    },
+    {
+      "index": 17,
+      "id": "embedded-lowlevel",
+      "category": "memory",
+      "title": "組み込み機能と基礎となる機能",
+      "en": "LOW-LEVEL & TRUSTED BOUNDARIES",
+      "lead": "安全でないプリミティブは、実際に必要なシナリオのために予約されており、明示的な境界内に厳密に制限されています。",
+      "points": [
+        "**基礎となるプリミティブは完了しています**: インライン アセンブリ `asm`、揮発性の読み取りと書き込み、および生のポインター プリミティブをサポートします。",
+        "**`trusted` ブロック境界**: 安全でない機能は明示的に注釈が付けられ、境界内に制限されており、安全なコードは境界の内部実装の詳細に依存しません。",
+        "**静的アイテムの全範囲**: スカラー、集計、列挙、関数値、および `dyn` はすべて、チェーン定義全体を確定的に初期化するための静的アイテムとして使用できます。"
+      ],
+      "tags": [
+        "trusted",
+        "asm",
+        "read_volatile",
+        "ネイキッドポインター",
+        "静的アイテム"
+      ],
+      "accent": "pink",
+      "code": "trusted {\n    let v = ptr::read_volatile(p);\n    asm(\"nop\");\n}\n\nstatic MODE: u32 = 3;\nstatic HANDLER: fn(i64) -> i64 = identity;\n\nfn identity(x: i64) -> i64 { x }",
+      "file": "lowlevel.vy"
+    },
+    {
+      "index": 18,
+      "id": "cross-language-interface",
+      "category": "memory",
+      "title": "言語を超えたインターフェース",
+      "en": "CROSS-LANGUAGE INTERFACE",
+      "lead": "外部言語およびバイナリ世界との間に管理された境界を確立し、所有権が署名に明示的に記載されます。",
+      "points": [
+        "**境界所有権コンストラクター**: コントラクト コンテキスト タイプ コンストラクター `borrow` / `owned` は、国境を越えた借用と所有の関係を明示的に記述します。",
+        "**外部インターフェイス ドメイン宣言**: `vit mod` は、構造、列挙、および外部関数シグネチャの記述に重点を置いて、外部インターフェイス ドメインを宣言します。",
+        "**公開と双方向相互変調の実現**: `provide` はこの言語実装を公開しており、製品モデルは相互変調をサポートしているため、国境を越えた制御が制御不能になることはなく、所有権のセマンティクスがあいまいになりません。"
+      ],
+      "tags": [
+        "vit mod",
+        "borrow<T>",
+        "owned<T>",
+        "provide"
+      ],
+      "accent": "violet",
+      "code": "vit mod demo.math {\n    struct Vec2 { x: f64, y: f64 }\n\n    fn scale(v: Vec2, k: f64) -> Vec2;\n    fn batch(values: borrow<[i64]>) -> owned<[i64]>;\n    fn reject(text: borrow<str>) -> owned<str>;\n}",
+      "file": "interface.vy",
+      "note": "インターフェイス ドメインは、ターゲット設計フォームを表現したものです。言語間インターフェイスの具体的な利用可能な範囲と構文は、公式の構文ドキュメントに従います。"
+    },
+    {
+      "index": 19,
+      "id": "capability-security",
+      "category": "memory",
+      "title": "機能の登録とセキュリティのアーキテクチャ",
+      "en": "CAPABILITIES & TRUST CHAIN",
+      "lead": "特権機能が明示的に付与され、実行ドメインが最小限の特権で分割され、製品の資格情報に至るまで信頼のチェーンが構築されます。",
+      "points": [
+        "**機能レジストリ**: ファイル、ネットワーク、実行プログラム構成などの特権機能は明示的に登録および付与され、権限は監査可能です。",
+        "**最小権限の実行組織**: 実行ドメインは、最小権限に従ってコア プレーンと拡張プレーンを分割し、単一点権限の集中を軽減します。",
+        "**安全な構築と信頼チェーン**: ID、信頼チェーン、製品信頼証明書をツール チェーンに構築すると、ソースと構築プロセスを検証できます。"
+      ],
+      "tags": [
+        "コンピテンシーレジストリ",
+        "最低限の特権",
+        "アイデンティティを構築する",
+        "信頼証明書"
+      ],
+      "accent": "cyan",
+      "flow": [
+        "機能の明示的な登録",
+        "最小限の権限の付与",
+        "ドメイン分離を強制する",
+        "製品の信頼性証明書"
+      ]
+    },
+    {
+      "index": 20,
+      "id": "self-hosting-consistency",
+      "category": "engineering",
+      "title": "ブートストラップと実行の一貫性",
+      "en": "SELF-HOSTING & CONSISTENCY",
+      "lead": "vylang を使用して自分で記述します。開発中の解釈と実行、およびリリース中のネイティブ コンパイル動作が変動することはありません。",
+      "points": [
+        "**自己ホスト型フロントエンド**: レキシカライザ、パーサー、およびチェッカーは vy 自体で書かれており、ブートストラップの差分によって一貫性が継続的にチェックされます。言語の表現力は、「言語自体を記述するために使用する」ことで継続的に証明されます。",
+        "**解釈されたものとネイティブは同じセマンティクスを持ちます**: 解釈された実行とネイティブのコンパイルは同じセマンティクスを持ち、バイトごとの一貫性が受け入れ基準となります。",
+        "**開発からリリースまでのドリフトなし**: 開発期間中は迅速な解釈の反復を実現し、リリース期間中は一貫したセマンティクスでネイティブ バイナリを生成します。"
+      ],
+      "tags": [
+        "自己ホスト型",
+        "ブートストラップの違い",
+        "バイトごとの一貫性",
+        "ネイティブバイナリ"
+      ],
+      "accent": "blue",
+      "code": "# 同一源文件，两种执行路径\nvyc run pipeline.vy\nvyc exe pipeline.vy\n./pipeline > native.out\nvyc run pipeline.vy > interpreted.out\ncmp native.out interpreted.out",
+      "file": "consistency.sh"
+    },
+    {
+      "index": 21,
+      "id": "diagnostics-ai",
+      "category": "engineering",
+      "title": "診断とAIの連携",
+      "en": "ACTIONABLE DIAGNOSTICS & AI",
+      "lead": "エラー コードはルール レベルまで正確で、コンパイラの結論は構造化された形式で外部ツールと AI に渡されます。",
+      "points": [
+        "**エラーコード診断システム**: 診断は統一された番号に分かれています。各エラー コードは正確な言語ルールに対応しており、修復手順が付属しています。エラーの場所はインスタンス化ポイントではなく定義ポイントを指します。診断は文書です。",
+        "**機械可読のセマンティック サマリー**: 外部ツールで直接解析できる、セマンティック サマリー、クロージャ、および呼び出し分析の専用の説明ビューを出力します。",
+        "**系統的なマシン インターフェイス**: セッション、コンテキスト、証拠、影響範囲、リカバリ、統計をカバーし、AI および構築ツールが構造化された方法でコンパイラの結論を利用できるようにします。"
+      ],
+      "tags": [
+        "エラーコードセグメント",
+        "定義での位置決め",
+        "vyc explain",
+        "機械可読出力"
+      ],
+      "accent": "violet",
+      "code": "# 人类可读诊断与机器可读分析输出\nvyc check src/main.vy\nvyc explain closure foo.vy\nvyc explain closure foo.vy --output-format=json",
+      "file": "diagnostics.sh"
+    }
+  ],
+  "advantages": [
+    {
+      "index": 1,
+      "title": "最高級の複数値リターン + 複数ペイロード結果",
+      "description": "パラメータ テンプレート コードは、言語のネイティブ形式に直接置き換えられます。",
+      "tag": "CONTROL FLOW",
+      "accent": "cyan"
+    },
+    {
+      "index": 2,
+      "title": "精製型＋証明系",
+      "description": "値の範囲はタイプに制限されており、ゼロコスト消去でチェックされていることが証明されており、厳密にゲートすることができます。",
+      "tag": "PROOF",
+      "accent": "mint"
+    },
+    {
+      "index": 3,
+      "title": "コントラクト4軸統合",
+      "description": "動作、使用法、パフォーマンス、エラーはすべてプロトコル化されており、インターフェイスの逸脱はコンパイル時に明らかになります。",
+      "tag": "CONTRACT",
+      "accent": "violet"
+    },
+    {
+      "index": 4,
+      "title": "明示的な効果",
+      "description": "副作用はシグネチャに表示され、効果の上限制約が実装され、非同期、ロギング、およびキャンセルのセマンティクスが統合されます。",
+      "tag": "EFFECTS",
+      "accent": "pink"
+    },
+    {
+      "index": 5,
+      "title": "一般的な impl の特殊化",
+      "description": "最も具体的なものが優先され、欠落しているメソッドは自動的にフォールバックされ、分散ルールは明確で予測可能です。",
+      "tag": "GENERICS",
+      "accent": "blue"
+    },
+    {
+      "index": 6,
+      "title": "第 3 レベルの記憶 + 決定的破壊",
+      "description": "シナリオに応じて破壊のタイミングが決定され、メモリ戦略が選択され、セキュリティ基準は変わりません。",
+      "tag": "MEMORY",
+      "accent": "cyan"
+    },
+    {
+      "index": 7,
+      "title": "宣言的実行者 + 検証可能な実行",
+      "description": "同時実行トポロジは型指定されたプログラム テキストであり、証拠チェーンはレビュー可能で改ざん耐性があります。",
+      "tag": "CONCURRENCY",
+      "accent": "violet"
+    },
+    {
+      "index": 8,
+      "title": "パラメータパック型システム",
+      "description": "数値汎用プログラミングが第一級市民となり、転送、インデックス付け、導出が接続されます。",
+      "tag": "TYPE SYSTEM",
+      "accent": "blue"
+    },
+    {
+      "index": 9,
+      "title": "検証および証拠システム",
+      "description": "部分的な検証、契約の含意の導出、証明書、および信頼のルートにより、正確性が移植可能で監査可能になります。",
+      "tag": "EVIDENCE",
+      "accent": "mint"
+    },
+    {
+      "index": 10,
+      "title": "SIMD/GPU/サブジェクトドメイン内蔵",
+      "description": "ベクトル、カーネル関数、単位計算、および正確な値はすべて言語の一部です。",
+      "tag": "COMPUTE",
+      "accent": "pink"
+    },
+    {
+      "index": 11,
+      "title": "数値的に全スペクトルをカバー",
+      "description": "1 ビット整数から f128、大きな整数、正確な有理数まで、単一の型システムでカバーされます。",
+      "tag": "NUMERICS",
+      "accent": "cyan"
+    },
+    {
+      "index": 12,
+      "title": "地域バージョンのメカニズム",
+      "description": "言語の進化と既存のコードは、同じプロジェクト内で安全に共存します。",
+      "tag": "EVOLUTION",
+      "accent": "blue"
+    },
+    {
+      "index": 13,
+      "title": "デュアル実行パスは一貫性があり、自己ホスト型です",
+      "description": "開発と生産の動作はドリフトせず、表現力はブートストラップによって継続的に検証されます。",
+      "tag": "SELF-HOSTING",
+      "accent": "mint"
+    },
+    {
+      "index": 14,
+      "title": "言語の境界を越えて制御",
+      "description": "国境を越えた所有権は明示的に宣言されており、相互変調には明確な製品モデルがあります。",
+      "tag": "INTERFACE",
+      "accent": "violet"
+    },
+    {
+      "index": 15,
+      "title": "ドキュメンテーションとしての診断＋AI連携",
+      "description": "エラー コードはルール レベルまで正確であり、マシン プロトコルの出力により、ツールと AI は消費に関する結論を構築できます。",
+      "tag": "TOOLING & AI",
+      "accent": "pink"
+    },
+    {
+      "index": 16,
+      "title": "構築された能力と信頼",
+      "description": "機能の登録、セキュリティ ビルド、および製品の信頼資格情報がツール チェーンの一部になります。",
+      "tag": "TRUST",
+      "accent": "cyan"
+    }
+  ]
+}

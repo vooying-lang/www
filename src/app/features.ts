@@ -1,7 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DomSanitizer, Meta, SafeHtml, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { CodeBlock } from './code-block';
+import { ContentService } from './content.service';
+import { I18nService } from './i18n/i18n.service';
 import {
   CORE_PILLARS,
   FEATURE_ADVANTAGES,
@@ -12,6 +14,15 @@ import {
   SPOTLIGHT_ITEMS,
 } from './features-data';
 
+const DEFAULT_SPOTLIGHT_LABELS = [
+  '一等多值返回',
+  '精化类型与证明',
+  '四轴契约体系',
+  '三档内存与析构',
+  '效应系统',
+  '参数包与元数',
+];
+
 @Component({
   selector: 'app-features-page',
   imports: [CodeBlock, RouterLink],
@@ -20,22 +31,21 @@ import {
 })
 export class FeaturesPage {
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly title = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly content = inject(ContentService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = (key: string, params?: Record<string, string | number>): string =>
+    this.i18n.t(key, params);
   private readonly inlineCache = new Map<string, SafeHtml>();
   private focusTimer?: ReturnType<typeof setTimeout>;
 
-  protected readonly pillars = CORE_PILLARS;
-  protected readonly categories = FEATURE_CATEGORIES;
-  protected readonly domains = FEATURE_DOMAINS;
-  protected readonly advantages = FEATURE_ADVANTAGES;
-  protected readonly spotlights = SPOTLIGHT_ITEMS;
-  protected readonly spotlightLabels = [
-    '一等多值返回',
-    '精化类型与证明',
-    '四轴契约体系',
-    '三档内存与析构',
-    '效应系统',
-    '参数包与元数',
-  ];
+  protected readonly pillars = signal(CORE_PILLARS);
+  protected readonly categories = signal(FEATURE_CATEGORIES);
+  protected readonly domains = signal(FEATURE_DOMAINS);
+  protected readonly advantages = signal(FEATURE_ADVANTAGES);
+  protected readonly spotlights = signal(SPOTLIGHT_ITEMS);
+  protected readonly spotlightLabels = signal<string[]>(DEFAULT_SPOTLIGHT_LABELS);
 
   protected readonly activeCategory = signal<FeatureCategoryId>('all');
   protected readonly query = signal('');
@@ -43,11 +53,13 @@ export class FeaturesPage {
   protected readonly spotlightIndex = signal(0);
   protected readonly focusedDomainId = signal<string | null>(null);
 
-  protected readonly spotlight = computed<SpotlightItem>(() => this.spotlights[this.spotlightIndex()]);
+  protected readonly spotlight = computed<SpotlightItem>(
+    () => this.spotlights()[this.spotlightIndex()],
+  );
   protected readonly filteredDomains = computed(() => {
     const category = this.activeCategory();
     const terms = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return this.domains.filter((domain) => {
+    return this.domains().filter((domain) => {
       if (category !== 'all' && domain.category !== category) return false;
       if (!terms.length) return true;
       const haystack = [
@@ -58,7 +70,9 @@ export class FeaturesPage {
         domain.points.join(' '),
         domain.tags.join(' '),
         domain.code ?? '',
-      ].join(' ').toLowerCase();
+      ]
+        .join(' ')
+        .toLowerCase();
       return terms.every((term) => haystack.includes(term));
     });
   });
@@ -69,23 +83,37 @@ export class FeaturesPage {
   });
 
   constructor() {
-    inject(Title).setTitle('语言特性全景 — vooying-lang (vylang)');
-    inject(Meta).updateTag({
-      name: 'description',
-      content: 'vylang 语言特性全景：安全默认、零开销性能、一等多值返回、精化类型与证明、四轴契约、效应系统、三档内存、声明式执行器与 21 个主题域完整概览。',
+    effect(() => {
+      this.title.setTitle(this.t('fp.metaTitle'));
+      this.meta.updateTag({ name: 'description', content: this.t('fp.metaDesc') });
+    });
+    effect(() => {
+      const locale = this.i18n.locale();
+      void this.content.loadFeaturesBundle().then((bundle) => {
+        if (!bundle || this.i18n.locale() !== locale) return;
+        this.pillars.set(bundle.pillars);
+        this.categories.set(bundle.categories);
+        this.domains.set(bundle.domains);
+        this.advantages.set(bundle.advantages);
+        this.spotlights.set(bundle.spotlights);
+        this.spotlightLabels.set(bundle.spotlightLabels);
+        this.inlineCache.clear();
+      });
     });
   }
 
   protected countFor(category: FeatureCategoryId): number {
-    return category === 'all' ? this.domains.length : this.domains.filter((domain) => domain.category === category).length;
+    return category === 'all'
+      ? this.domains().length
+      : this.domains().filter((domain) => domain.category === category).length;
   }
 
   protected categoryLabel(category: FeatureCategoryId): string {
-    return this.categories.find((item) => item.id === category)?.label ?? '';
+    return this.categories().find((item) => item.id === category)?.label ?? '';
   }
 
   protected domainTitle(index: number): string {
-    return this.domains.find((domain) => domain.index === index)?.title ?? '';
+    return this.domains().find((domain) => domain.index === index)?.title ?? '';
   }
 
   protected padIndex(index: number): string {
@@ -145,7 +173,7 @@ export class FeaturesPage {
   }
 
   protected showDomain(index: number): void {
-    const domain = this.domains.find((item) => item.index === index);
+    const domain = this.domains().find((item) => item.index === index);
     if (!domain) return;
     this.activeCategory.set('all');
     this.query.set('');
@@ -155,7 +183,9 @@ export class FeaturesPage {
     this.focusedDomainId.set(domain.id);
     clearTimeout(this.focusTimer);
     this.focusTimer = setTimeout(() => {
-      document.getElementById(`domain-${domain.id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      document
+        .getElementById(`domain-${domain.id}`)
+        ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     });
     setTimeout(() => {
       if (this.focusedDomainId() === domain.id) this.focusedDomainId.set(null);
